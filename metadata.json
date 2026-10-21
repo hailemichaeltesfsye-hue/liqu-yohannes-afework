@@ -1,0 +1,6 @@
+{
+  "name": "ሊቁ ዮሐንስ አፈወቅ | LIQU YOHANNES AFEWOK",
+  "description": "ሊቁ ዮሐንስ አፈወቅ — Ethiopian Orthodox Tewahedo Christian AI Teacher, Interactive Theology, Scripture Study & Multilingual Education Platform",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
