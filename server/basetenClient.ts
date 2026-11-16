@@ -3,7 +3,7 @@ import dotenv from "dotenv";
 dotenv.config();
 
 const BASETEN_BASE_URL = (process.env.BASETEN_BASE_URL || "https://inference.baseten.co/v1").replace(/\/+$/, "");
-const BASETEN_MODEL = process.env.BASETEN_MODEL || "meta-llama/Llama-3.3-70B-Instruct";
+const BASETEN_MODEL = process.env.BASETEN_MODEL || "deepseek-ai/DeepSeek-V4.1-Flash";
 
 export function isBasetenConfigured(): boolean {
   return Boolean(process.env.BASETEN_API_KEY && process.env.BASETEN_API_KEY.trim().length > 8);
