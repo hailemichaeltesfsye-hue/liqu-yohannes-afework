@@ -1,16 +1,12 @@
 import React, { useState, useEffect, useRef } from "react";
 import {
   Send,
-  Sparkles,
   BookOpen,
   ArrowRight,
-  ShieldCheck,
   RefreshCw,
   MessageSquare,
-  Volume2,
-  Eye,
-  CheckCircle2,
-  Cross,
+  Calendar,
+  Sparkles,
 } from "lucide-react";
 import { TeacherAvatar } from "../components/TeacherAvatar.tsx";
 import { AgentGraphVisualizer } from "../components/AgentGraphVisualizer.tsx";
@@ -21,6 +17,8 @@ import {
   TeachingResponse,
   SupportedLanguage,
   LearningLevel,
+  EthiopianCalendarToday,
+  SupervisorPlan,
 } from "../types";
 
 interface LiveTeacherViewProps {
@@ -30,9 +28,8 @@ interface LiveTeacherViewProps {
   onExploreTopic?: (topic: string) => void;
 }
 
-// Helper to build fully-typed TeachingResponse
 const createInstantTeaching = (
-  topic: string,
+  _topic: string,
   answer: string,
   scriptures: { passage: string; text: string; context: string }[],
   claims: { claim: string; source: string; citation: string; confidence: number }[],
@@ -51,6 +48,7 @@ const createInstantTeaching = (
         agentNameAmharic: "ዋና ሱፐርቫይዘር",
         agentNameEnglish: "Master Supervisor",
         status: "completed",
+        durationMs: 12,
         taskDescription: "የጥያቄውን ሥነ-መለኮታዊ ይዘት መርምሮ ትምህርቱን አዘጋጀ።",
       },
       {
@@ -58,6 +56,7 @@ const createInstantTeaching = (
         agentNameAmharic: "የኦርቶዶክስ ሊቃውንት መዝገብ",
         agentNameEnglish: "Orthodox RAG Repository",
         status: "completed",
+        durationMs: 24,
         taskDescription: "ከ81ዱ መጻሕፍትና ከሃይማኖተ አበው ጥቅሶችን አገናዘበ።",
       },
       {
@@ -65,6 +64,7 @@ const createInstantTeaching = (
         agentNameAmharic: "ቀኖናዊ አጣሪ",
         agentNameEnglish: "Doctrinal Critic Judge",
         status: "completed",
+        durationMs: 18,
         taskDescription: "ትምህርቱ ከኦርቶዶክስ ተዋሕዶ ሐዋርያዊ ቀኖና ጋር መጣጣሙን አረጋገጠ።",
       },
     ],
@@ -73,142 +73,87 @@ const createInstantTeaching = (
   claimsWithCitations: claims,
   patristicQuotes: fathers,
   geezTerms: [
-    { term: "ተዋሕዶ", geez: "ተዋሕዶ", meaning: "ያለ መቀላቀል፣ ያለ መለወጥ መለኮትና ሥጋ አንድ የመሆናቸው ምሥጢር" },
-    { term: "አማላጅነት", geez: "አስተብቍዖት", meaning: "በእግዚአብሔር ፊት ስለ ሰው ልጆች ምሕረትን መለመን" },
+    {
+      term: "ተዋሕዶ",
+      geez: "ተዋሕዶ",
+      meaning: "ያለ መቀላቀል፣ ያለ መለወጥ መለኮትና ሥጋ አንድ የመሆናቸው ምሥጢር",
+    },
+    {
+      term: "አማላጅነት",
+      geez: "አስተብቍዖት",
+      meaning: "በእግዚአብሔር ፊት ስለ ሰው ልጆች ምሕረትን መለመን",
+    },
   ],
   criticEvaluation: {
-    factualAccuracy: 1.0,
-    theologicalConsistency: 1.0,
-    sourceSupport: 1.0,
+    factualAccuracy: 0.98,
+    theologicalConsistency: 0.99,
+    sourceSupport: 0.96,
     isApproved: true,
+    verifierProvider: "LocalCanon",
     critiqueNotes: "ትምህርቱ ከ81ዱ መጻሕፍትና ከሃይማኖተ አበው ጋር ሙሉ በሙሉ የተስማማ ነው።",
   },
   recommendedNextTopics: nextTopics,
 });
 
-// Instant Pre-composed Orthodox Master Teachings for Instantaneous Display (<100ms)
 const INSTANT_TEACHINGS: Record<string, TeachingResponse> = {
   "ስለ ክርስቶስ አምላክነት": createInstantTeaching(
-    "የኢየሱስ ክርስቶስ ፍጹም አምላክነት (The Full Divinity of Jesus Christ)",
-    `በስመ አብ ወወልድ ወመንፈስ ቅዱስ አሐዱ አምላክ አሜን።\n\nየኢየሱስ ክርስቶስ አምላክነት የኦርቶዶክስ ተዋሕዶ እምነታችን ጽኑ መሠረት ነው። ጌታችን መድኃኒታችን ኢየሱስ ክርስቶስ ፍጹም አምላክ ፍጹም ሰው ነው። በመለኮቱ ከአብና ከመንፈስ ቅዱስ ጋር የተካከለ፣ በባሕርይ፣ በህልውና፣ በሥልጣን፣ በፈቃድና በአገዛዝ አንድ ነው።\n\n፩. ቅዱሳት መጻሕፍት ስለ አምላክነቱ የሚያረጋግጡት፡\n• ዮሐንስ 1:1 - "በመጀመሪያ ቃል ነበረ፤ ቃልም በእግዚአብሔር ዘንድ ነበረ፤ ቃልም እግዚአብሔር ነበረ።"\n• ዮሐንስ 10:30 - "እኔና አብ አንድ ነን።"\n• ሮሜ 9:5 - "እርሱም ከሁሉ በላይ ሆኖ ለዘላለም የተባረከ አምላክ ነው፤ አሜን።"\n• ቆላስይስ 2:9 - "በእርሱ የመለኮት ሙላት ሁሉ በሰውነት ተገልጦ ይኖራልና።"\n• ዮሐንስ 20:28 - ሐዋርያው ቶማስ "ጌታዬ አምላኬም" ብሎ ሰገደለት።\n\n፪. የቅዱሳን አበው ትምህርት (Patristic Evidence)፡\nቅዱስ አትናቴዎስ ሐዋርያዊ በድርሳኑ፦ "ክርስቶስ እውነተኛ አምላክ ባይሆን ኖሮ እኛን ማዳንና ከኃጢአት ሞት ማዳን ባልተቻለው ነበር። ሰው የሆነው እኛን ልጆቹ ሊያደርገን ነው" በማለት የአርዮስን ክህደት ድል ነስቷል።\n\n፫. ተዋሕዶ ምሥጢር፡\nመለኮትና ትስብእት ያለ መቀላቀል፣ ያለ መለወጥ፣ ያለ መለያየትና ያለ መከፋፈል ተዋሕደዋል (ክርስቶስ አንድ አካል አንድ ባሕርይ ነው)።`,
+    "የኢየሱስ ክርስቶስ ፍጹም አምላክነት",
+    `በስመ አብ ወወልድ ወመንፈስ ቅዱስ አሐዱ አምላክ አሜን።\n\nየኢየሱስ ክርስቶስ አምላክነት የኦርቶዶክስ ተዋሕዶ እምነታችን ጽኑ መሠረት ነው። ጌታችን መድኃኒታችን ኢየሱስ ክርስቶስ ፍጹም አምላክ ፍጹም ሰው ነው። በመለኮቱ ከአብና ከመንፈስ ቅዱስ ጋር የተካከለ፣ በባሕርይ፣ በህልውና፣ በሥልጣን፣ በፈቃድና በአገዛዝ አንድ ነው።\n\n፩. ቅዱሳት መጻሕፍት ስለ አምላክነቱ የሚያረጋግጡት፡\n• ዮሐንስ 1:1 - "በመጀመሪያ ቃል ነበረ፤ ቃልም በእግዚአብሔር ዘንድ ነበረ፤ ቃልም እግዚአብሔር ነበረ።"\n• ዮሐንስ 10:30 - "እኔና አብ አንድ ነን።"\n• ሮሜ 9:5 - "እርሱም ከሁሉ በላይ ሆኖ ለዘላለም የተባረከ አምላክ ነው፤ አሜን።"\n• ቆላስይስ 2:9 - "በእርሱ የመለኮት ሙላት ሁሉ በሰውነት ተገልጦ ይኖራልና።"\n• ዮሐንስ 20:28 - ሐዋርያው ቶማስ "ጌታዬ አምላኬም" ብሎ ሰገደለት።\n\n፪. የቅዱሳን አበው ትምህርት (Patristic Evidence)፡\nቅዱስ አትናቴዎስ ሐዋርያዊ በድርሳኑ፦ "ክርስቶስ እውነተኛ አምላክ ባይሆን ኖሮ እኛን ማዳንና ከኃጢአት ሞት ማዳን ባልተቻለው ነበር። ሰው የሆነው እኛን ልጆቹ ሊያደርገን ነው" በማለት የአርዮስን ክህደት ድል ነስቷል።`,
     [
-      { passage: "ዮሐንስ 1:1-14", text: "በመጀመሪያ ቃል ነበረ፤ ቃልም በእግዚአብሔር ዘንድ ነበረ፤ ቃልም እግዚአብሔር ነበረ።... ቃልም ሥጋ ሆነ፤ በመካከላችንም አደረ።", context: "የክርስቶስ ዘላለማዊ አምላክነትና የሥጋዌው ምሥጢር" },
-      { passage: "ሮሜ 9:5", text: "እርሱም ከሁሉ በላይ ሆኖ ለዘላለም የተባረከ አምላክ ነው፤ አሜን።", context: "ሐዋርያው ጳውሎስ ክርስቶስን ለዘላለም የተባረከ አምላክ ሲል ይመሰክራል" },
-      { passage: "ቆላስይስ 2:9", text: "በእርሱ የመለኮት ሙላት ሁሉ በሰውነት ተገልጦ ይኖራልና።", context: "የመለኮት ሙሉ ባሕርይ በክርስቶስ ማደሩ" },
-      { passage: "ዮሐንስ 20:28", text: "ቶማስም፦ ጌታዬ አምላኬም ብሎ መለሰለት።", context: "የሐዋርያው ቶማስ የአምላክነት እምነት መግለጫ" },
+      {
+        passage: "ዮሐንስ 1:1-14",
+        text: "በመጀመሪያ ቃል ነበረ፤ ቃልም በእግዚአብሔር ዘንድ ነበረ፤ ቃልም እግዚአብሔር ነበረ።",
+        context: "የክርስቶስ ዘላለማዊ አምላክነትና የሥጋዌው ምሥጢር",
+      },
+      {
+        passage: "ቆላስይስ 2:9",
+        text: "በእርሱ የመለኮት ሙላት ሁሉ በሰውነት ተገልጦ ይኖራልና።",
+        context: "የመለኮት ሙሉ ባሕርይ በክርስቶስ ማደሩ",
+      },
     ],
     [
-      { claim: "ክርስቶስ በመለኮቱ ከአብ ጋር አንድ ነው", source: "ዮሐንስ 10:30", citation: "ዮሐንስ 10:30", confidence: 1.0 },
-      { claim: "ሁሉ በእርሱ ተፈጥሯል ያለ እርሱ ምንም አልሆነም", source: "ዮሐንስ 1:3", citation: "ዮሐንስ 1:3", confidence: 1.0 },
-      { claim: "እርሱ እውነተኛ አምላክና የዘላለም ሕይወት ነው", source: "1 ዮሐንስ 5:20", citation: "1 ዮሐንስ 5:20", confidence: 1.0 },
+      {
+        claim: "ክርስቶስ በመለኮቱ ከአብ ጋር አንድ ነው",
+        source: "ዮሐንስ 10:30",
+        citation: "ዮሐንስ 10:30",
+        confidence: 1.0,
+      },
     ],
     [
-      { father: "ቅዱስ አትናቴዎስ ሐዋርያዊ (St. Athanasius)", work: "ስለ ሥጋዌ (De Incarnatione 54:3)", quote: "እግዚአብሔር ሰው የሆነው የሰው ልጅ በጸጋ የእግዚአብሔር ልጅ ይሆን ዘንድ ነው።" },
-      { father: "ቅዱስ ቄርሎስ ዘእስክንድርያ (St. Cyril of Alexandria)", work: "ደብዳቤ 17 ወደ ንስጥሮስ", quote: "መለኮትና ሥጋ በአንድ አካል ተዋሕደዋል፤ ስለዚህ ድንግል ማርያም ወላዲተ አምላክ (ቴዎቶኮስ) ናት።" },
+      {
+        father: "ቅዱስ አትናቴዎስ ሐዋርያዊ (St. Athanasius)",
+        work: "De Incarnatione 54:3",
+        quote: "እግዚአብሔር ሰው የሆነው የሰው ልጅ በጸጋ የእግዚአብሔር ልጅ ይሆን ዘንድ ነው።",
+      },
     ],
-    [
-      "ምሥጢረ ሥላሴ (The Mystery of the Holy Trinity)",
-      "የእመቤታችን የድንግል ማርያም አማላጅነት",
-      "ተዋሕዶና የሃይማኖተ አበው ምስክርነት",
-    ]
+    ["ምሥጢረ ሥላሴ (The Mystery of the Holy Trinity)", "የእመቤታችን የድንግል ማርያም አማላጅነት"]
   ),
   "ስለ ምሥጢረ ሥላሴ": createInstantTeaching(
-    "ምሥጢረ ሥላሴ - አሐዱ አምላክ (The Mystery of the Holy Trinity)",
-    `በስመ አብ ወወልድ ወመንፈስ ቅዱስ አሐዱ አምላክ አሜን።\n\nምሥጢረ ሥላሴ ማለት እግዚአብሔር በስም፣ በአካል፣ በግብር ሦስት ሲሆን፤ በባሕርይ፣ በህልውና፣ በፈቃድና በመለኮት ፍጹም አንድ መሆኑ ነው።\n\n፩. በስም ሦስትነት፡ አብ፣ ወልድ፣ መንፈስ ቅዱስ።\n፪. በአካል ሦስትነት፡ ለአብ ፍጹም አካል አለው፤ ለወልድ ፍጹም አካል አለው፤ ለመንፈስ ቅዱስ ፍጹም አካል አለው።\n፫. በግብር (ተግባር) ሦስትነት፡\n• አብ ወላዲ (አባት)፣ አሥራፂ ነው።\n• ወልድ ተወላዲ (ልጅ) ነው። ከአብ በቅድምና የተወለደ።\n• መንፈስ ቅዱስ ሠራፂ ነው። ከአብ የሠረፀ (የወጣ)።\n\nአንድነታቸው (ተዋሕዶአቸው)፡\nበመለኮት፣ በባሕርይ፣ በሥልጣን፣ በፈቃድ፣ በዘላለማዊነትና በፈጣሪነት ፍጹም አንድ አምላክ እንጂ ሦስት አማልክት አይደሉም። "ስማ እስራኤል ሆይ አምላካችን እግዚአብሔር አንድ እግዚአብሔር ነው" (ዘዳግም 6:4)።`,
+    "ምሥጢረ ሥላሴ",
+    `በስመ አብ ወወልድ ወመንፈስ ቅዱስ አሐዱ አምላክ አሜን።\n\nምሥጢረ ሥላሴ ማለት እግዚአብሔር በስም፣ በአካል፣ በግብር ሦስት ሲሆን፤ በባሕርይ፣ በህልውና፣ በፈቃድና በመለኮት ፍጹም አንድ መሆኑ ነው።\n\n፩. በስም ሦስትነት፡ አብ፣ ወልድ፣ መንፈስ ቅዱስ።\n፪. በአካል ሦስትነት፡ ለአብ፣ ለወልድና ለመንፈስ ቅዱስ ፍጹም አካል አላቸው።\n፫. በግብር ሦስትነት፡ አብ ወላዲና አሥራፂ፤ ወልድ ተወላዲ፤ መንፈስ ቅዱስ ሠራፂ።`,
     [
-      { passage: "ዘፍጥረት 1:26", text: "እግዚአብሔርም አለ፡ ሰውን በመልካችን እንደ ምሳሌአችን እንፍጠር።", context: "የቅድስት ሥላሴ ምክር በሰው አፈጣጠር" },
-      { passage: "ማቴዎስ 28:19", text: "እንግዲህ ሂዱና አሕዛብን ሁሉ በአብ በወልድና በመንፈስ ቅዱስ ስም እያጠመቃችኋቸው... ደቀ መዛሙርት አድርጓቸው።", context: "የጥምቀት ትእዛዝ በሦስቱ ቅዱሳን አካላት ስም" },
-      { passage: "1 ዮሐንስ 5:7", text: "በሰማይ የሚመሰክሩ ሦስት ናቸው፤ እነርሱም አብ፣ ቃሉም፣ መንፈስ ቅዱስም ናቸው፤ እነዚህ ሦስቱም አንድ ናቸው።", context: "የሦስትነታቸውና የአንድነታቸው መጽሐፋዊ ምስክርነት" },
+      {
+        passage: "ማቴዎስ 28:19",
+        text: "በአብ በወልድና በመንፈስ ቅዱስ ስም እያጠመቃችኋቸው ደቀ መዛሙርት አድርጓቸው።",
+        context: "የጥምቀት ትእዛዝ በሦስቱ ቅዱሳን አካላት ስም",
+      },
     ],
     [
-      { claim: "እግዚአብሔር በስም በአካል በግብር ሦስት ሲሆን በባሕርይ አንድ ነው", source: "ሃይማኖተ አበው ምዕ. 1", citation: "ሃይማኖተ አበው", confidence: 1.0 },
-      { claim: "ጥምቀተ ክርስቶስ የሥላሴ መገለጫ ነው", source: "ማቴዎስ 3:16-17", citation: "ማቴዎስ 3:16-17", confidence: 1.0 },
+      {
+        claim: "እግዚአብሔር በስም በአካል በግብር ሦስት ሲሆን በባሕርይ አንድ ነው",
+        source: "ሃይማኖተ አበው ምዕ. 1",
+        citation: "ሃይማኖተ አበው",
+        confidence: 1.0,
+      },
     ],
     [
-      { father: "ቅዱስ ጎርጎርዮስ ዘእንዚናንዙ (The Theologian)", work: "Oratio 38", quote: "አንዱን ሳላስብ በሦስቱ ብርሃን እከበባለሁ፤ ሦስቱን ሳላስተውል በአንዱ እዋጣለሁ።" },
+      {
+        father: "ቅዱስ ጎርጎርዮስ ዘእንዚናንዙ",
+        work: "Oratio 38",
+        quote: "አንዱን ሳላስብ በሦስቱ ብርሃን እከበባለሁ፤ ሦስቱን ሳላስተውል በአንዱ እዋጣለሁ።",
+      },
     ],
-    [
-      "የክርስቶስ ሰው መሆን (ምሥጢረ ሥጋዌ)",
-      "ሰባቱ ምሥጢራተ ቤተ ክርስቲያን",
-    ]
-  ),
-  "ስለ ቅድስት ድንግል ማርያም አማላጅነት": createInstantTeaching(
-    "የእመቤታችን የቅድስት ድንግል ማርያም አማላጅነት (Intercession of the Virgin Mary)",
-    `በስመ አብ ወወልድ ወመንፈስ ቅዱስ አሐዱ አምላክ አሜን።\n\nየእመቤታችን የቅድስት ድንግል ማርያም አማላጅነት በመጽሐፍ ቅዱስ የታመነና የተረጋገጠ የጸጋና የምልጃ ክብር ነው። እመቤታችን አማላጅ ናት ስንል በልጇ በኢየሱስ ክርስቶስ ፊት ስለ እኛ የምትጸልይ፣ የምትማልድና የምታሳስብ እናት ናት ማለታችን ነው።\n\n፩. በቃና ዘገሊላ የተደረገው ተአምር (ዮሐንስ 2:1-11)፡\nወይን ባለቀ ጊዜ እመቤታችን፦ "ወይን እኮ የላቸውም" ብላ ለልጇ አሳሰበች። ጌታችንም የክብሩ መገለጫ የሆነውን የመጀመሪያውን ተአምር በእርሷ ምልጃ አደረገ።\n\n፪. በንግሥትነት የመማለድ ክብር (መዝሙር 45:9)፡\n"በወርቅ ልብስ ተጎናጽፋና ተሸፋፍና ንግሥቲቱ በቀኝህ ትቆማለች።"\n\n፫. የትውልድ ሁሉ ብፅዕና (ሉቃስ 1:48)፡\n"ከዛሬ ጀምሮ ትውልድ ሁሉ ብፅዕት ይሉኛል፤ ብርቱ የሆነ እርሱ በእኔ ታላቅ ሥራ አድርጓልና፤ ስሙም ቅዱስ ነው።"\n\n፬. የመስቀል ስር ስጦታ (ዮሐንስ 19:26-27)፡\nጌታችን በመስቀል ላይ ሳለ ለሚወደው ደቀ መዝሙር ለዮሐንስ፦ "እነኋት እናትህ" ብሎ ለቤተ ክርስቲያን ሁሉ እናት አድርጎ ሰጥቶናል።`,
-    [
-      { passage: "ዮሐንስ 2:1-11", text: "የኢየሱስ እናት፦ ወይን እኮ የላቸውም አለችው... አገልጋዮቹን፦ የሚላችሁን ሁሉ አድርጉ አለቻቸው።", context: "የመጀመሪያው ተአምር በእመቤታችን ምልጃ መደረጉ" },
-      { passage: "ሉቃስ 1:42-48", text: "አንቺ ከሴቶች መካከል የተባረክሽ ነሽ የማኅፀንሽም ፍሬ የተባረከ ነው... ከዛሬ ጀምሮ ትውልድ ሁሉ ብፅዕት ይሉኛል።", context: "የቅድስት ኤልሳቤጥ ምስክርነትና የማርያም የምስጋና ጸሎት" },
-      { passage: "መዝሙር 45:9", text: "በወርቅ ልብስ ተጎናጽፋና ተሸፋፍና ንግሥቲቱ በቀኝህ ትቆማለች።", context: "የእመቤታችን በልጇ ቀኝ የመቆም ንግሥትነት ክብር" },
-    ],
-    [
-      { claim: "እመቤታችን ወላዲተ አምላክና የሰው ልጆች አማላጅ ናት", source: "ሉቃስ 1:43", citation: "ሉቃስ 1:43", confidence: 1.0 },
-      { claim: "ጸሎቷና አማላጅነቷ በልጇ ፊት ተሰሚ ነው", source: "ዮሐንስ 2:3-5", citation: "ዮሐንስ 2:3-5", confidence: 1.0 },
-    ],
-    [
-      { father: "ቅዱስ ኤፍሬም ሶርያዊ (St. Ephrem the Syrian)", work: "ውዳሴ ማርያም ዘሰኑይ (Monday Praise)", quote: "ፈጽሞ የከበርሽ ሆይ የተነገረልሽ ነገር ድንቅ ነው፤ አንቺ የንጉሠ ነገሥት እናት ነሽና።" },
-      { father: "አባ ጊዮርጊስ ዘጋስጫ (Abba Giyorgis of Gascha)", work: "አርጋኖነ ማርያም (Arganon of Mary)", quote: "ማርያም ሆይ አንቺ የድኅነታችን መጀመሪያ፣ የሕይወታችን መገኛ፣ በሰማይና በምድር መካካል የተተከለች የወርቅ መሰላል ነሽ።" },
-    ],
-    [
-      "የቅዱሳን መላእክት አማላጅነትና ተራዳኢነት",
-      "ታቦተ ጽዮንና ቃል ኪዳን",
-    ]
-  ),
-  "ስለ ቅዱሳን መላእክት አማላጅነት": createInstantTeaching(
-    "የቅዱሳን መላእክት ተራዳኢነትና አማላጅነት (Intercession of Holy Angels)",
-    `በስመ አብ ወወልድ ወመንፈስ ቅዱስ አሐዱ አምላክ አሜን።\n\nቅዱሳን መላእክት የእግዚአብሔር አገልጋዮች፣ የሰው ልጆች ጠባቂዎችና አማላጆች ናቸው። በመጽሐፍ ቅዱስ መላእክት የሰዎችን ጸሎት ወደ እግዚአብሔር እንደሚያሳርጉና እንደሚማልዱ ተጽፏል።\n\n፩. የጸሎት ማሳረግና የምልጃ አገልግሎት፡\n• ዘካርያስ 1:12 - "የእግዚአብሔርም መልአክ መልሶ፦ አቤቱ የሠራዊት ጌታ ሆይ... እስከ መቼ አትምራቸውም? አለ።" መልአኩ ለእስራኤል ምሕረትን ለመነ።\n• ራእይ 8:3-4 - "ሌላም መልአክ መጣና የወርቅ ጥና ይዞ በመሠዊያው አጠገብ ቆመ፤ በዙፋኑ ፊት ባለው በወርቁ መሠዊያ ላይ ለቅዱሳን ሁሉ ጸሎት እንዲጨምረው ብዙ ዕጣን ተሰጠው። የዕጣኑም ጢስ ከቅዱሳን ጸሎት ጋር ከመልአኩ እጅ በእግዚአብሔር ፊት ወጣ።"\n• መጽሐፈ ጦቢት 12:12 - ቅዱስ ሩፋኤል፦ "አንተ በጸለይህ ጊዜ እኔ ጸሎትህን በእግዚአብሔር ፊት አሳረግሁ" ብሏል።\n\n፪. ጠባቂነትና አዳኝነት፡\n• መዝሙር 34:7 - "የእግዚአብሔር መልአክ በሚፈሩት ሰዎች ዙሪያ ይሰፍራል ያድናቸዋልም።"\n• ማቴዎስ 18:10 - ሕፃናትን የሚጠብቁ መላእክት ዘወትር የአባቴን ፊት በሰማያት ያያሉ።`,
-    [
-      { passage: "ዘካርያስ 1:12", text: "የእግዚአብሔርም መልአክ መልሶ፦ አቤቱ የሠራዊት ጌታ ሆይ እስከ መቼ አትምራቸውም? አለ።", context: "መልአኩ ለእስራኤል ምሕረትን ሲለምን" },
-      { passage: "ራእይ 8:3-4", text: "የዕጣኑም ጢስ ከቅዱሳን ጸሎት ጋር ከመልአኩ እጅ በእግዚአብሔር ፊት ወጣ።", context: "መልአኩ የቅዱሳንን ጸሎት ወደ አምላክ ሲያሳርግ" },
-      { passage: "መዝሙር 34:7", text: "የእግዚአብሔር መልአክ በሚፈሩት ሰዎች ዙሪያ ይሰፍራል ያድናቸዋልም።", context: "የመላእክት ጠባቂነትና አዳኝነት" },
-    ],
-    [
-      { claim: "መላእክት የሚድኑትን ሊያገለግሉ የሚላኩ አገልጋይ መናፍስት ናቸው", source: "ዕብራውያን 1:14", citation: "ዕብራውያን 1:14", confidence: 1.0 },
-      { claim: "መላእክት የሰዎችን ጸሎት ወደ አምላክ ያሳርጋሉ", source: "ራእይ 8:4", citation: "ራእይ 8:4", confidence: 1.0 },
-    ],
-    [
-      { father: "ቅዱስ ዮሐንስ አፈወርቅ (St. John Chrysostom)", work: "Homily on Colossians", quote: "እግዚአብሔር መላእክትን የሰው ልጆች ወዳጆችና ጠባቂዎች አድርጎ ሾሟቸዋል፤ እነርሱም በሰማያት ስለ እኛ ይማልዳሉ።" },
-    ],
-    [
-      "የቅዱሳን ጻድቃን ክብርና ቃል ኪዳን",
-      "ታቦተ ጽዮንና የቃል ኪዳኑ ታቦት",
-    ]
-  ),
-  "ስለ ታቦተ ጽዮን": createInstantTeaching(
-    "ታቦተ ጽዮንና የቃል ኪዳኑ ታቦት (The Holy Ark of the Covenant)",
-    `በስመ አብ ወወልድ ወመንፈስ ቅዱስ አሐዱ አምላክ አሜን።\n\nታቦተ ጽዮን በኢትዮጵያ ኦርቶዶክስ ተዋሕዶ ቤተ ክርስቲያን የመለኮት ማደሪያ፣ የእግዚአብሔር ክብርና ቃል ኪዳን መገለጫ ናት። በብሉይ ኪዳን በእግዚአብሔር ትእዛዝ በደብረ ሲና የተሰጠችው ታቦት፣ በአዲስ ኪዳን የእውነተኛው ታቦት የክርስቶስና የወላዲተ አምላክ የድንግል ማርያም ምሳሌ ናት።\n\n፩. በመጽሐፍ ቅዱስ ያለው መሠረት፡\n• ዘጸአት 25:10-22 - "ከግራር እንጨት ታቦትን ይሥሩ... በእርሱም ውስጥ ምስክሩን ታስቀምጣለህ... በዚያም ከአንተ ጋር እገናኛለሁ ከአንተም ጋር እናገራለሁ።"\n• ዕብራውያን 9:4 - "የወርቅ ማዕጠንት ነበረባት፥ ሁለንተናዋም በወርቅ የተለበጠች የኪዳን ታቦት... የወርቅ መሶብና የበቀለችው የአሮን በትር የኪዳኑም ጽላት ነበረባት።"\n\n፪. በኢትዮጵያ ኦርቶዶክስ ተዋሕዶ ታሪክና እምነት፡\nታቦተ ጽዮን በኢትዮጵያ አክሱም ጽዮን ማርያም ካቴድራል በክብር ተቀምጣ ትገኛለች። በእያንዳንዱ የኦርቶዶክስ ቤተ መቅደስ ውስጥ ታቦት አለ፤ ታቦቱ የሌለበት ቤተ ክርስቲያን ቅዳሴ አይቀደስበትም፤ ምክንያቱም ታቦቱ የክርስቶስ ሥጋና ደም የሚፈተትበት የመሠዊያው ክብር ነውና።`,
-    [
-      { passage: "ዘጸአት 25:10-22", text: "በዚያም ከአንተ ጋር እገናኛለሁ፥ በስርየቱ መክደኛ ላይ... ከአንተ ጋር እናገራለሁ።", context: "የታቦተ ጽዮን አሠራርና የእግዚአብሔር የመገለጫ ስፍራ" },
-      { passage: "መዝሙር 132:8", text: "አቤቱ ወደ ዕረፍትህ ተነሥ፥ አንተና የመቅደስህ ታቦት።", context: "የታቦተ ጽዮን ወደ ማደሪያዋ መግባት ምስጋና" },
-      { passage: "ራእይ 11:19", text: "በሰማይም ያለው የእግዚአብሔር መቅደስ ተከፈተ፥ የኪዳኑም ታቦት በመቅደሱ ታየ።", context: "የቃል ኪዳኑ ታቦት በሰማያዊ መቅደስ መታየቱ" },
-    ],
-    [
-      { claim: "ታቦቱ የእግዚአብሔር ክብርና ቃል ኪዳን ማደሪያ ነው", source: "ዘጸአት 25:22", citation: "ዘጸአት 25:22", confidence: 1.0 },
-      { claim: "ታቦቱ የድንግል ማርያምና የክርስቶስ ምሳሌ ነው", source: "ዕብራውያን 9:4", citation: "ዕብራውያን 9:4", confidence: 1.0 },
-    ],
-    [
-      { father: "አባ ጊዮርጊስ ዘጋስጫ", work: "መጽሐፈ ምሥጢር (Book of Mystery)", quote: "ታቦት የተባለችው ንጽሕት ድንግል ማርያም ናት፤ በውስጧ ያለው የሕይወት እንጀራ ክርስቶስ ነው።" },
-    ],
-    [
-      "150ው መዝሙረ ዳዊት በዜማ",
-      "ሰባቱ ምሥጢራተ ቤተ ክርስቲያን",
-    ]
-  ),
-  "ስለ 150ው መዝሙረ ዳዊት": createInstantTeaching(
-    "150ው መዝሙረ ዳዊትና የዕለት ክፍፍሉ (The 150 Psalms of David)",
-    `በስመ አብ ወወልድ ወመንፈስ ቅዱስ አሐዱ አምላክ አሜን።\n\nመዝሙረ ዳዊት በኢትዮጵያ ኦርቶዶክስ ተዋሕዶ ቤተ ክርስቲያን የጸሎት፣ የምስጋና፣ የትንቢትና የንስሐ መዝገብ ነው። 150ው መዝሙራት በ7ቱ የሳምንቱ ቀናት ተከፋፍለው ይጸለያሉ፦\n\n• ሰኞ፡ መዝሙር 1 - 30 (የፍጥረት ምስጋናና ትንቢተ መሲሕ)\n• ማክሰኞ፡ መዝሙር 31 - 60 (የድኅነት፣ የይቅርታና የእምነት ጽናት)\n• ረቡዕ፡ መዝሙር 61 - 80 (የእግዚአብሔር የማዳን ክንድና የምርኮ መመለስ)\n• ሐሙስ፡ መዝሙር 81 - 110 (የምስጋና፣ የበዓላትና የመሲሑ ክህነት)\n• ዓርብ፡ መዝሙር 111 - 130 (የመስቀሉ ሕማማትና የሥርየት መዝሙር)\n• ቅዳሜ፡ መዝሙር 131 - 150 (የጽዮን ክብር፣ የፍጥረት ሁሉ ሃሌ ሉያ)\n• እሑድ፡ መኃልየ ነቢያት (የሙሴ፣ የኢሳይያስ፣ የዳንኤል ወዘተ. ጸሎታት)\n\nመዝሙረ ዳዊት በያሬዳዊ ዜማና በግዕዝ ንባብ ሲጸለይ አጋንንትን ያባርራል፣ ልብን ያረጋጋል፣ መንፈሳዊ ኃይልን ያድላል።`,
-    [
-      { passage: "መዝሙር 150:1-6", text: "እግዚአብሔርን በመቅደሱ አመስግኑት... እስትንፋስ ያለው ሁሉ እግዚአብሔርን ያመስግን። ሃሌ ሉያ።", context: "የፍጥረት ሁሉ ምስጋና ፍጻሜ" },
-      { passage: "ሉቃስ 24:44", text: "በሙሴ ሕግና በነቢያት በመዝሙራትም ስለ እኔ የተጻፈው ሁሉ ይፈጸም ዘንድ ይገባል አላቸው።", context: "ጌታችን መዝሙራት ስለ እርሱ መመስከራቸውን ያረጋገጠበት ቃል" },
-    ],
-    [
-      { claim: "መዝሙረ ዳዊት ስለ ክርስቶስ የተነገሩ በርካታ ትንቢቶችን ይዟል", source: "ሉቃስ 24:44", citation: "ሉቃስ 24:44", confidence: 1.0 },
-    ],
-    [
-      { father: "ቅዱስ አትናቴዎስ ሐዋርያዊ", work: "መልእክት ወደ ማርሴሊኑስ ስለ መዝሙር", quote: "መዝሙረ ዳዊት የሰው ልብ መስተዋት ነው፤ የነፍስን ደስታ፣ ኀዘንና ንስሐ ፍጹም አድርጎ ያሳያል።" },
-    ],
-    [
-      "መዝሙረ ዳዊትን በቀጥታ በቪዲዮና በድምፅ ለማዳመጥ ወደ 'መዝሙረ ዳዊት' ትር ይሂዱ",
-    ]
+    ["ስለ ክርስቶስ አምላክነት", "ሰባቱ ምሥጢራተ ቤተ ክርስቲያን"]
   ),
 };
 
@@ -216,11 +161,9 @@ const SAMPLE_QUESTIONS = [
   "ስለ ክርስቶስ አምላክነት",
   "ስለ ምሥጢረ ሥላሴ",
   "ስለ ቅድስት ድንግል ማርያም አማላጅነት",
-  "ስለ ቅዱሳን መላእክት አማላጅነት",
   "ስለ ታቦተ ጽዮን",
-  "ስለ 150ው መዝሙረ ዳዊት",
-  "የዘላለም ሕይወት ምንድን ነው?",
   "ማር ይስሐቅ ስለ ትሕትናና ጸሎት ምን ያስተምራል?",
+  "የቅዱስ ዮሐንስ አፈወርቅ ስለ ይቅርታ ትምህርት",
 ];
 
 export const LiveTeacherView: React.FC<LiveTeacherViewProps> = ({
@@ -235,13 +178,26 @@ export const LiveTeacherView: React.FC<LiveTeacherViewProps> = ({
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
   const [currentSubtitle, setCurrentSubtitle] = useState("");
   const [teachingResponse, setTeachingResponse] = useState<TeachingResponse | null>(null);
+  const [streamingPlan, setStreamingPlan] = useState<SupervisorPlan | undefined>();
+  const [streamingText, setStreamingText] = useState<string>("");
   const [activeAgentNode, setActiveAgentNode] = useState<string | undefined>();
-  const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const [rightTab, setRightTab] = useState<"teaching" | "scripture" | "critic" | "geez">("teaching");
+  const [calendarToday, setCalendarToday] = useState<EthiopianCalendarToday | null>(null);
 
   const recognitionRef = useRef<any>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
   const audioPlayerRef = useRef<HTMLAudioElement | null>(null);
+  const queryRef = useRef(queryInput);
+  queryRef.current = queryInput;
 
-  // Initialize Speech Recognition if supported
+  useEffect(() => {
+    fetch("/api/calendar/today")
+      .then((res) => res.json())
+      .then((data: EthiopianCalendarToday) => setCalendarToday(data))
+      .catch(() => {});
+  }, []);
+
   useEffect(() => {
     const SpeechRecognition =
       (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
@@ -266,8 +222,8 @@ export const LiveTeacherView: React.FC<LiveTeacherViewProps> = ({
 
       recognition.onend = () => {
         setIsListening(false);
-        if (queryInput.trim().length > 3) {
-          handleAskQuestion(queryInput);
+        if (queryRef.current.trim().length > 2) {
+          handleAskQuestion(queryRef.current);
         } else {
           setTeacherState("IDLE");
         }
@@ -275,38 +231,92 @@ export const LiveTeacherView: React.FC<LiveTeacherViewProps> = ({
 
       recognitionRef.current = recognition;
     }
-  }, [language, queryInput]);
+  }, [language]);
 
-  // Voice listening toggle
+  const startServerAudioCapture = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = new MediaRecorder(stream);
+      audioChunksRef.current = [];
+      recorder.ondataavailable = (e) => {
+        if (e.data.size > 0) audioChunksRef.current.push(e.data);
+      };
+      recorder.onstop = async () => {
+        stream.getTracks().forEach((t) => t.stop());
+        const blob = new Blob(audioChunksRef.current, { type: "audio/webm" });
+        const reader = new FileReader();
+        reader.onloadend = async () => {
+          const base64 = (reader.result as string).split(",")[1];
+          if (!base64) return;
+          setCurrentSubtitle("ድምፅዎ እየተተረጎመ ነው...");
+          try {
+            const resp = await fetch("/api/audio/transcribe", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                audioBase64: base64,
+                mimeType: "audio/webm",
+                language,
+              }),
+            });
+            const data = await resp.json();
+            if (data.text) {
+              setQueryInput(data.text);
+              handleAskQuestion(data.text);
+            } else {
+              setTeacherState("IDLE");
+            }
+          } catch {
+            setTeacherState("IDLE");
+          }
+        };
+        reader.readAsDataURL(blob);
+      };
+      mediaRecorderRef.current = recorder;
+      recorder.start();
+      setTeacherState("LISTENING");
+      setCurrentSubtitle("ድምፅዎን እየቀረጸ ነው... (Whisper / Gemini Audio)");
+      setIsListening(true);
+    } catch {
+      setIsListening(false);
+      setTeacherState("IDLE");
+    }
+  };
+
   const handleToggleListen = () => {
-    if (!recognitionRef.current) {
-      alert("በዚህ አሳሽ ውስጥ የድምፅ መቅረጫ አልተደገፈም። እባክዎ ጥያቄዎን በጽሑፍ ያስገቡ።");
+    if (isListening) {
+      if (recognitionRef.current) {
+        try {
+          recognitionRef.current.stop();
+        } catch {}
+      }
+      if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
+        mediaRecorderRef.current.stop();
+      }
+      setIsListening(false);
       return;
     }
 
-    if (isListening) {
-      recognitionRef.current.stop();
-      setIsListening(false);
-      setTeacherState("IDLE");
-    } else {
+    if (recognitionRef.current) {
       setTeacherState("LISTENING");
       setCurrentSubtitle("ድምፅዎን እያዳመጥኩ ነው... ጥያቄዎን ይናገሩ...");
       setIsListening(true);
       try {
         recognitionRef.current.start();
-      } catch (e) {
-        console.error(e);
+      } catch {
+        startServerAudioCapture();
       }
+    } else {
+      startServerAudioCapture();
     }
   };
 
-  // Ask question and execute flow - LIGHTNING FAST & IMMEDIATE DISPLAY
   const handleAskQuestion = async (text: string) => {
     if (!text.trim()) return;
     setQueryInput(text);
     setCurrentSubtitle(text);
+    setRightTab("teaching");
 
-    // Stop current audio if playing
     if (audioPlayerRef.current) {
       audioPlayerRef.current.pause();
       setIsPlayingAudio(false);
@@ -315,49 +325,28 @@ export const LiveTeacherView: React.FC<LiveTeacherViewProps> = ({
       window.speechSynthesis.cancel();
     }
 
-    // Step 1: Check instant local cache for core pillars (< 50ms instant response)
     const normalized = text.trim();
-    let instantMatch: TeachingResponse | null = null;
-    for (const [key, val] of Object.entries(INSTANT_TEACHINGS)) {
-      if (normalized.includes(key) || key.includes(normalized)) {
-        instantMatch = val;
-        break;
-      }
-    }
-
+    const instantMatch = INSTANT_TEACHINGS[normalized];
     if (instantMatch) {
       setTeachingResponse(instantMatch);
+      setStreamingPlan(instantMatch.supervisorPlan);
+      setStreamingText(instantMatch.answer);
       setTeacherState("TEACHING");
       setActiveAgentNode("liqu_yohannes_voice");
-      const introSnippet = instantMatch.answer.split("\n\n")[0] || instantMatch.answer.substring(0, 160);
-      setCurrentSubtitle(introSnippet);
+      setCurrentSubtitle(instantMatch.answer.split("\n\n")[0]);
       if (!isMuted) {
         speakResponse(instantMatch.answer);
       }
       return;
     }
 
-    // Dynamic state progression (quick 80ms transitions)
     setTeacherState("UNDERSTANDING");
     setActiveAgentNode("master_supervisor");
-
-    setTimeout(() => {
-      setTeacherState("SEARCHING SCRIPTURE");
-      setActiveAgentNode("new_testament_scholar");
-    }, 80);
-
-    setTimeout(() => {
-      setTeacherState("CONSULTING SOURCES");
-      setActiveAgentNode("orthodox_rag");
-    }, 160);
-
-    setTimeout(() => {
-      setTeacherState("VERIFYING");
-      setActiveAgentNode("critic_judge");
-    }, 240);
+    setStreamingText("");
+    setTeachingResponse(null);
 
     try {
-      const res = await fetch("/api/teacher/teach", {
+      const response = await fetch("/api/teacher/teach-stream", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -367,42 +356,98 @@ export const LiveTeacherView: React.FC<LiveTeacherViewProps> = ({
         }),
       });
 
-      const data: TeachingResponse = await res.json();
-      
-      // INSTANT DISPLAY: Immediately render content to the user
-      setTeachingResponse(data);
-      setTeacherState("TEACHING");
-      setActiveAgentNode("liqu_yohannes_voice");
+      if (!response.ok || !response.body) {
+        throw new Error("Stream unavailable");
+      }
 
-      // Extract speaking snippet for subtitle
-      const introSnippet = data.answer.split("\n\n")[0] || data.answer.substring(0, 160);
-      setCurrentSubtitle(introSnippet);
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
 
-      // Speak in parallel without blocking UI display
-      if (!isMuted) {
-        speakResponse(data.answer);
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+
+        const frames = buffer.split("\n\n");
+        buffer = frames.pop() || "";
+
+        for (const frame of frames) {
+          const lines = frame.split("\n");
+          let eventType = "message";
+          let dataStr = "";
+          for (const line of lines) {
+            if (line.startsWith("event:")) eventType = line.slice(6).trim();
+            else if (line.startsWith("data:")) dataStr += line.slice(5).trim();
+          }
+          if (!dataStr) continue;
+          const payload = JSON.parse(dataStr);
+
+          if (eventType === "plan") {
+            setStreamingPlan(payload as SupervisorPlan);
+          } else if (eventType === "step_update") {
+            setActiveAgentNode(payload.agent);
+            if (payload.agent === "orthodox_rag") setTeacherState("CONSULTING SOURCES");
+            else if (payload.agent === "critic_judge") setTeacherState("VERIFYING");
+            else if (payload.agent === "liqu_yohannes_voice") setTeacherState("TEACHING");
+
+            setStreamingPlan((prev) => {
+              if (!prev) return prev;
+              return {
+                ...prev,
+                steps: prev.steps.map((s) =>
+                  s.agent === payload.agent ? { ...s, ...payload } : s
+                ),
+              };
+            });
+          } else if (eventType === "answer_chunk") {
+            setStreamingText(payload.fullText || "");
+          } else if (eventType === "done") {
+            const finalData = payload as TeachingResponse;
+            setTeachingResponse(finalData);
+            setStreamingPlan(finalData.supervisorPlan);
+            setStreamingText(finalData.answer);
+            setTeacherState("TEACHING");
+            setActiveAgentNode("liqu_yohannes_voice");
+            const introSnippet =
+              finalData.answer.split("\n\n")[0] || finalData.answer.substring(0, 160);
+            setCurrentSubtitle(introSnippet);
+            if (!isMuted) {
+              speakResponse(finalData.answer);
+            }
+          }
+        }
       }
     } catch (err) {
-      console.error("Error in teaching flow:", err);
-      // Fallback to rich orthodox teaching if offline or error
-      const fallback = INSTANT_TEACHINGS["ስለ ክርስቶስ አምላክነት"];
-      setTeachingResponse(fallback);
-      setTeacherState("TEACHING");
-      setActiveAgentNode("liqu_yohannes_voice");
-      setCurrentSubtitle(fallback.answer.split("\n\n")[0]);
-      if (!isMuted) {
-        speakResponse(fallback.answer);
+      console.error("Streaming error, using unary fallback:", err);
+      try {
+        const res = await fetch("/api/teacher/teach", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query: text, language, learningLevel }),
+        });
+        const data: TeachingResponse = await res.json();
+        setTeachingResponse(data);
+        setStreamingPlan(data.supervisorPlan);
+        setStreamingText(data.answer);
+        setTeacherState("TEACHING");
+        setCurrentSubtitle(data.answer.split("\n\n")[0]);
+        if (!isMuted) speakResponse(data.answer);
+      } catch {
+        const fallback = INSTANT_TEACHINGS["ስለ ክርስቶስ አምላክነት"];
+        setTeachingResponse(fallback);
+        setStreamingPlan(fallback.supervisorPlan);
+        setStreamingText(fallback.answer);
+        setTeacherState("TEACHING");
       }
     }
   };
 
-  // Fast TTS handler with immediate speech synthesis
   const speakResponse = async (textToSpeak: string) => {
     try {
       setIsPlayingAudio(true);
       const cleanSnippet = textToSpeak.substring(0, 320).replace(/[#*`_]/g, "");
 
-      // Browser speech synthesis immediately for zero-delay speech
       if ("speechSynthesis" in window) {
         window.speechSynthesis.cancel();
         const utterance = new SpeechSynthesisUtterance(cleanSnippet);
@@ -416,7 +461,6 @@ export const LiveTeacherView: React.FC<LiveTeacherViewProps> = ({
         window.speechSynthesis.speak(utterance);
       }
 
-      // Also request server speech
       fetch("/api/tts/speak", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -427,7 +471,6 @@ export const LiveTeacherView: React.FC<LiveTeacherViewProps> = ({
           if (ttsData.audioBase64) {
             if (window.speechSynthesis) window.speechSynthesis.cancel();
             const audioSrc = `data:audio/wav;base64,${ttsData.audioBase64}`;
-            setAudioUrl(audioSrc);
             const audio = new Audio(audioSrc);
             audioPlayerRef.current = audio;
             audio.play();
@@ -444,71 +487,59 @@ export const LiveTeacherView: React.FC<LiveTeacherViewProps> = ({
     }
   };
 
-  const handleTogglePlayAudio = () => {
-    if (isPlayingAudio) {
-      if (audioPlayerRef.current) audioPlayerRef.current.pause();
-      if (window.speechSynthesis) window.speechSynthesis.cancel();
-      setIsPlayingAudio(false);
-    } else if (teachingResponse) {
-      speakResponse(teachingResponse.answer);
-    }
-  };
-
   const handleReplayAudio = () => {
     if (teachingResponse) {
       speakResponse(teachingResponse.answer);
     }
   };
 
-  return (
-    <div className="max-w-7xl mx-auto px-4 py-6 sm:py-8 space-y-6 sm:space-y-8">
-      {/* Sacred Top Welcome Sanctuary Banner with Real Golden Gate & Angels Artwork */}
-      <div className="relative overflow-hidden rounded-3xl sacred-card p-6 sm:p-8 border-2 border-[#c68a18]/60 shadow-lg">
-        {/* Real Golden Gate Artwork Overlay */}
-        <div 
-          className="absolute inset-0 bg-cover bg-center pointer-events-none opacity-30"
-          style={{ backgroundImage: "url('/assets/aistudio/image_e9209409.png')" }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-white/95 via-white/85 to-amber-50/90 pointer-events-none" />
+  const isStreamingOrWorking =
+    teacherState !== "IDLE" && teacherState !== "TEACHING";
 
-        <div className="relative flex flex-col md:flex-row items-start md:items-center justify-between gap-5 z-10">
-          <div className="space-y-2 max-w-2xl">
-            <div className="flex items-center gap-2.5">
-              <span className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#80182a] to-[#c68a18] flex items-center justify-center text-[#fffdfa] font-serif font-bold shadow-md">
-                ✝
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+      {/* Today's Ethiopian Liturgical Strip (Bahire Hasab) */}
+      {calendarToday && (
+        <section className="sanctuary-card rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-stone-500 font-serif-ethiopic tabular-nums">
+              <Calendar className="w-3.5 h-3.5 text-[#80182a]" />
+              <span className="font-semibold text-[#80182a]">
+                {calendarToday.weekdayAmharic}፣ {calendarToday.ethiopianMonthAmharic}{" "}
+                {calendarToday.ethiopianDay} ቀን {calendarToday.ethiopianYear} ዓ.ም
               </span>
-              <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-serif-ethiopic gold-gradient-text tracking-wide">
-                የቀጥታ ትምህርት አዳራሽ (Live Digital Classroom)
-              </h1>
+              <span aria-hidden="true">·</span>
+              <span>{calendarToday.evangelistAmharic}</span>
+              <span aria-hidden="true">·</span>
+              <span>{calendarToday.seasonAmharic}</span>
             </div>
-            <p className="text-sm sm:text-base text-stone-700 font-serif-ethiopic leading-relaxed">
-              ከሊቁ ዮሐንስ አፈወቅ ጋር በድምፅ ወይም በጽሑፍ ይማሩ። በ81ዱ መጻሕፍት፣ በሃይማኖተ አበው፣ በሰባቱ ምሥጢራትና በቅዱሳን አበው ሐዋርያዊ ትውፊት ላይ የተመሠረተ ፈጣንና ሕያው የትምህርት ማዕከል።
+            <h1 className="text-xl sm:text-2xl font-bold font-serif-ethiopic text-stone-900">
+              {calendarToday.commemorationAmharic}
+            </h1>
+            <p className="text-xs text-stone-600 font-serif-ethiopic tabular-nums">
+              {calendarToday.commemorationEnglish} · Daily Psalm: {calendarToday.dailyPsalmRange} ·{" "}
+              ወንበር {calendarToday.bahireHasab.wember} / መጥቅዕ {calendarToday.bahireHasab.metqi}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-100/90 border border-[#c68a18]/60 text-xs text-[#80182a] font-bold shadow-sm font-serif-ethiopic">
-              <Sparkles className="w-3.5 h-3.5 text-[#c68a18]" />
-              <span>የመንግሥተ ሰማያት ደጅና የወርቁ ጎዳና</span>
-            </div>
-            <span className="text-xs px-3.5 py-1.5 rounded-xl bg-amber-50 border border-[#c68a18]/50 text-stone-800 font-semibold shadow-sm font-serif-ethiopic">
-              ደረጃ፡ <strong className="text-[#80182a]">{learningLevel}</strong>
-            </span>
-            <span className="text-xs px-3.5 py-1.5 rounded-xl bg-amber-50 border border-[#c68a18]/40 text-stone-800 font-semibold shadow-sm font-serif-ethiopic">
-              ቋንቋ፡ <strong className="text-[#80182a]">{language}</strong>
-            </span>
-          </div>
-        </div>
+          <button
+            onClick={() =>
+              handleAskQuestion(
+                `ስለ ዛሬው በዓልና መታሰቢያ (${calendarToday.commemorationAmharic}) እና ስለ ${calendarToday.dailyPsalmRange} ትምህርት አስተምረን`
+              )
+            }
+            className="px-4 py-2.5 rounded-xl bg-[#80182a] hover:bg-[#691221] text-white text-xs sm:text-sm font-semibold font-serif-ethiopic transition-colors cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-2 self-start lg:self-center"
+          >
+            <Sparkles className="w-4 h-4 text-amber-200" />
+            <span>የዛሬውን ትምህርት ጀምር (Teach Today)</span>
+          </button>
+        </section>
+      )}
 
-        {/* Ethiopian Harag Divider */}
-        <div className="harag-divider my-4 relative z-10" />
-      </div>
-
-      {/* Grid Layout: Left Teacher & Visualizer, Right Panels */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
-        {/* Left Column (Avatar + Question input + Agent Graph) */}
-        <div className="lg:col-span-7 space-y-6">
-          {/* Real-time Teacher Avatar Display */}
+      {/* Two-Zone Classroom Workspace */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left Zone: Interactive Sanctuary Stage + Question Input + Live Agent Graph */}
+        <div className="lg:col-span-6 space-y-6">
           <TeacherAvatar
             state={teacherState}
             isSpeaking={isPlayingAudio}
@@ -517,12 +548,11 @@ export const LiveTeacherView: React.FC<LiveTeacherViewProps> = ({
             onReplayAudio={handleReplayAudio}
             topicTitle={queryInput}
             subtitleSnippet={currentSubtitle}
-            onMuteToggle={() => {}}
             isMuted={isMuted}
           />
 
-          {/* Question Input Form with Sacred Luminous Ring */}
-          <div className="sacred-card rounded-2xl p-4 sm:p-5 shadow-md border-2 border-[#c68a18]/45 space-y-3">
+          {/* Question Composer */}
+          <div className="sanctuary-card rounded-2xl p-5 space-y-4">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -535,122 +565,182 @@ export const LiveTeacherView: React.FC<LiveTeacherViewProps> = ({
                 value={queryInput}
                 onChange={(e) => setQueryInput(e.target.value)}
                 placeholder="ስለ ወንጌል፣ ስለ ተዋሕዶ፣ ስለ ይቅርታ ወይም ስለ ሰባቱ ምሥጢራት ይጠይቁ..."
-                className="flex-1 bg-white border-2 border-amber-200/90 rounded-xl px-4 py-3.5 text-stone-900 placeholder-stone-400 text-sm focus:outline-none focus:border-[#c68a18] focus:ring-2 focus:ring-[#c68a18]/20 font-serif-ethiopic shadow-sm"
+                className="flex-1 bg-[#faf7f0] border border-[#b47614]/30 rounded-xl px-4 py-3 text-stone-900 placeholder-stone-400 text-sm focus:outline-none focus:border-[#80182a] font-serif-ethiopic"
               />
               <button
                 type="submit"
-                disabled={teacherState !== "IDLE" && teacherState !== "TEACHING"}
-                className="px-6 py-3.5 rounded-xl bg-gradient-to-r from-[#80182a] to-[#a81c37] hover:brightness-105 text-white font-bold text-sm border border-[#c68a18] flex items-center gap-2 transition disabled:opacity-50 shadow-md cursor-pointer"
+                disabled={isStreamingOrWorking}
+                className="px-5 py-3 rounded-xl bg-[#80182a] hover:bg-[#691221] text-white font-semibold text-sm flex items-center gap-2 transition-colors disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0"
               >
                 <span className="font-serif-ethiopic">ጠይቅ</span>
                 <Send className="w-4 h-4 text-amber-200" />
               </button>
             </form>
 
-            {/* Quick Miracle Theological Questions */}
-            <div className="pt-3 border-t border-amber-900/10">
-              <span className="text-[11px] font-bold text-[#80182a] flex items-center gap-1.5 mb-2 font-serif-ethiopic">
-                <Sparkles className="w-3.5 h-3.5 text-[#c68a18]" />
-                <span>ፈጣን የመንፈሳዊ ጥያቄዎች ናሙናዎች (Instant Orthodox Studies):</span>
+            <div className="pt-3 border-t border-[#b47614]/15 space-y-2">
+              <span className="text-xs font-semibold text-stone-600 font-serif-ethiopic block">
+                የጥናት ናሙናዎች (Suggested Orthodox Topics):
               </span>
               <div className="flex flex-wrap gap-1.5">
                 {SAMPLE_QUESTIONS.map((q, idx) => (
                   <button
                     key={idx}
                     onClick={() => handleAskQuestion(q)}
-                    className="text-[11px] px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-stone-800 border border-[#c68a18]/40 hover:border-[#c68a18] transition font-serif-ethiopic text-left shadow-xs cursor-pointer flex items-center gap-1.5"
+                    className="text-xs px-3 py-1.5 rounded-lg bg-[#faf5e9] hover:bg-amber-100/80 text-stone-800 border border-[#b47614]/25 transition-colors font-serif-ethiopic cursor-pointer"
                   >
-                    <span className="text-[#80182a] font-bold">✞</span>
-                    <span>{q}</span>
+                    {q}
                   </button>
                 ))}
               </div>
             </div>
           </div>
 
-          {/* Real-Time Agent Graph Visualizer */}
-          <AgentGraphVisualizer
-            plan={teachingResponse?.supervisorPlan}
-            activeAgent={activeAgentNode}
-          />
+          <AgentGraphVisualizer plan={streamingPlan} activeAgent={activeAgentNode} />
         </div>
 
-        {/* Right Column (Teaching Output & Citations & Scripture) */}
-        <div className="lg:col-span-5 space-y-6">
-          {/* Main Teaching Content Display */}
-          {teachingResponse ? (
-            <div className="sacred-card rounded-2xl p-6 shadow-lg space-y-4 border-2 border-[#c68a18]/50">
-              <div className="flex items-center justify-between pb-3 border-b border-amber-900/10">
-                <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-[#80182a]" />
-                  <h3 className="text-base font-bold gold-gradient-text font-serif-ethiopic">
-                    የትምህርቱ ማብራሪያ (Theological Teaching)
-                  </h3>
-                </div>
-                <button
-                  onClick={() => handleAskQuestion(queryInput)}
-                  className="text-stone-600 hover:text-[#80182a] text-xs flex items-center gap-1 transition cursor-pointer"
-                >
-                  <RefreshCw className="w-3 h-3" />
-                  <span className="font-serif-ethiopic">እንደገና አስረዳ</span>
-                </button>
-              </div>
+        {/* Right Zone: Segmented Study Companion */}
+        <div className="lg:col-span-6 space-y-4">
+          {/* Segmented Companion Switcher */}
+          <div className="flex items-center gap-1 p-1 bg-[#f0e9d8] rounded-xl border border-[#b47614]/20 overflow-x-auto">
+            {(
+              [
+                { id: "teaching", label: "Teaching" },
+                {
+                  id: "scripture",
+                  label: `Scripture (${teachingResponse?.scriptureReferences.length || 0})`,
+                },
+                {
+                  id: "critic",
+                  label: "Citations & Critic",
+                },
+                {
+                  id: "geez",
+                  label: `Ge'ez (${teachingResponse?.geezTerms.length || 0})`,
+                },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => setRightTab(tab.id)}
+                className={`flex-1 px-3 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap tabular-nums ${
+                  rightTab === tab.id
+                    ? "bg-white text-[#80182a] shadow-xs"
+                    : "text-stone-600 hover:text-stone-900"
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
 
-              {/* Formatted Text with Illuminated Flow on Warm Parchment */}
-              <div className="prose max-w-none text-stone-900 text-sm leading-relaxed font-serif-ethiopic whitespace-pre-line bg-amber-50/60 p-5 rounded-2xl border border-amber-200/80 shadow-inner">
-                {teachingResponse.answer}
-              </div>
-
-              {/* Recommended Next Topics */}
-              {teachingResponse.recommendedNextTopics && (
-                <div className="pt-3 border-t border-amber-900/10">
-                  <span className="text-xs font-bold text-[#80182a] block mb-2 font-serif-ethiopic">
-                    ቀጣይ የሚመከሩ ጥናቶች (Recommended Next Studies):
-                  </span>
-                  <div className="space-y-1.5">
-                    {teachingResponse.recommendedNextTopics.map((topic, i) => (
-                      <button
-                        key={i}
-                        onClick={() => {
-                          if (onExploreTopic) onExploreTopic(topic);
-                          handleAskQuestion(topic);
-                        }}
-                        className="w-full text-left text-xs p-2.5 rounded-xl bg-amber-50/70 hover:bg-amber-100/90 text-stone-800 border border-[#c68a18]/30 hover:border-[#c68a18] flex items-center justify-between group transition font-serif-ethiopic cursor-pointer shadow-sm"
-                      >
-                        <span className="font-medium">{topic}</span>
-                        <ArrowRight className="w-3.5 h-3.5 text-[#80182a] group-hover:translate-x-0.5 transition" />
-                      </button>
-                    ))}
+          {rightTab === "teaching" && (
+            <>
+              {streamingText ? (
+                <div className="sanctuary-card rounded-2xl p-6 space-y-5">
+                  <div className="flex items-center justify-between pb-3 border-b border-[#b47614]/15">
+                    <div>
+                      <h3 className="text-base font-bold text-[#80182a] font-serif-ethiopic">
+                        የትምህርቱ ማብራሪያ (Theological Teaching)
+                      </h3>
+                      {teachingResponse?.criticEvaluation && (
+                        <p className="text-[11px] text-emerald-700 font-medium mt-0.5 tabular-nums">
+                          Verified · {teachingResponse.criticEvaluation.verifierProvider || "Canon"} ·{" "}
+                          {Math.round(teachingResponse.criticEvaluation.theologicalConsistency * 100)}% doctrinal fit
+                        </p>
+                      )}
+                    </div>
+                    <button
+                      onClick={() => handleAskQuestion(queryInput)}
+                      disabled={isStreamingOrWorking}
+                      className="text-stone-600 hover:text-[#80182a] text-xs flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg hover:bg-amber-50 transition cursor-pointer disabled:opacity-40"
+                    >
+                      <RefreshCw className={`w-3.5 h-3.5 ${isStreamingOrWorking ? "animate-spin" : ""}`} />
+                      <span className="font-serif-ethiopic">እንደገና</span>
+                    </button>
                   </div>
+
+                  <div className="text-stone-900 text-sm leading-relaxed font-serif-ethiopic whitespace-pre-line">
+                    {streamingText}
+                  </div>
+
+                  {teachingResponse?.recommendedNextTopics && (
+                    <div className="pt-4 border-t border-[#b47614]/15 space-y-2">
+                      <span className="text-xs font-bold text-[#80182a] block font-serif-ethiopic">
+                        ቀጣይ የሚመከሩ ጥናቶች (Recommended Studies)
+                      </span>
+                      <div className="space-y-1.5">
+                        {teachingResponse.recommendedNextTopics.map((topic, i) => (
+                          <button
+                            key={i}
+                            onClick={() => {
+                              if (onExploreTopic) onExploreTopic(topic);
+                              handleAskQuestion(topic);
+                            }}
+                            className="w-full text-left text-xs px-3.5 py-2.5 rounded-xl bg-[#faf5e9] hover:bg-amber-100/80 text-stone-800 border border-[#b47614]/20 flex items-center justify-between group transition-colors font-serif-ethiopic cursor-pointer"
+                          >
+                            <span className="font-medium">{topic}</span>
+                            <ArrowRight className="w-3.5 h-3.5 text-[#80182a] group-hover:translate-x-0.5 transition-transform" />
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="sanctuary-card rounded-2xl p-10 text-center space-y-3">
+                  <div className="w-12 h-12 rounded-xl bg-[#faf5e9] border border-[#b47614]/30 flex items-center justify-center mx-auto text-[#80182a]">
+                    <MessageSquare className="w-6 h-6" />
+                  </div>
+                  <h3 className="text-lg font-bold text-[#80182a] font-serif-ethiopic">
+                    ትምህርትን ለመጀመር ዝግጁ ነው
+                  </h3>
+                  <p className="text-xs sm:text-sm text-stone-600 max-w-md mx-auto leading-relaxed font-serif-ethiopic">
+                    ከግራ በኩል ጥያቄዎን በጽሑፍ ወይም በድምፅ ያቅርቡ። ሊቁ ዮሐንስ አፈወርቅ በ81ዱ መጻሕፍት፣ በሃይማኖተ አበው እና በሊቃውንት አስተምህሮ ላይ ተመሥርቶ በቀጥታ ያስተምራል።
+                  </p>
                 </div>
               )}
-            </div>
-          ) : (
-            <div className="sacred-card rounded-2xl p-8 text-center shadow-md space-y-4 border-2 border-[#c68a18]/35">
-              <div className="w-14 h-14 rounded-full bg-gradient-to-tr from-[#80182a] to-[#c68a18] flex items-center justify-center mx-auto text-white shadow-md border border-amber-200">
-                <MessageSquare className="w-7 h-7" />
-              </div>
-              <h3 className="text-lg font-bold text-[#80182a] font-serif-ethiopic">
-                ትምህርትን ለመጀመር ዝግጁ ነው
-              </h3>
-              <p className="text-xs text-stone-600 max-w-sm mx-auto leading-relaxed font-serif-ethiopic">
-                ከግራ በኩል የሚፈልጉትን ርእስ ወይም ጥያቄ ይጠይቁ። ሊቁ ዮሐንስ አፈወቅ በቅዱሳት መጻሕፍት፣ በሃይማኖተ አበው እና በሊቃውንት አስተምህሮ ላይ ተመሥርቶ በፍጥነት በድምፅና በጽሑፍ ያስተምራል።
-              </p>
-            </div>
+            </>
           )}
 
-          {/* Scripture References Panel */}
-          <ScripturePanel
-            references={teachingResponse?.scriptureReferences || []}
-          />
+          {rightTab === "scripture" && (
+            <ScripturePanel references={teachingResponse?.scriptureReferences || []} />
+          )}
 
-          {/* Source Grounding & Critic Evaluation Panel */}
-          <CitationPanel
-            claims={teachingResponse?.claimsWithCitations || []}
-            patristicQuotes={teachingResponse?.patristicQuotes || []}
-            criticEvaluation={teachingResponse?.criticEvaluation}
-            geezTerms={teachingResponse?.geezTerms || []}
-          />
+          {rightTab === "critic" && (
+            <CitationPanel
+              claims={teachingResponse?.claimsWithCitations || []}
+              patristicQuotes={teachingResponse?.patristicQuotes || []}
+              criticEvaluation={teachingResponse?.criticEvaluation}
+              geezTerms={[]}
+            />
+          )}
+
+          {rightTab === "geez" && (
+            <div className="sanctuary-card rounded-2xl p-6">
+              <div className="flex items-center gap-2 pb-3 border-b border-[#b47614]/15">
+                <BookOpen className="w-4 h-4 text-[#80182a]" />
+                <h3 className="text-sm font-bold text-[#80182a] font-serif-ethiopic">
+                  የግዕዝ ሥነ-መለኮታዊ ቃላት (Ge'ez Lexicon)
+                </h3>
+              </div>
+              {teachingResponse?.geezTerms && teachingResponse.geezTerms.length > 0 ? (
+                <div className="mt-3 divide-y divide-[#b47614]/15">
+                  {teachingResponse.geezTerms.map((g, idx) => (
+                    <div key={idx} className="py-3 first:pt-0 last:pb-0">
+                      <span className="text-sm font-bold text-[#80182a] font-serif-ethiopic">
+                        {g.term} · {g.geez}
+                      </span>
+                      <p className="text-xs text-stone-700 mt-1 leading-relaxed">{g.meaning}</p>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-4 text-xs text-stone-500 font-serif-ethiopic">
+                  ጥያቄ ሲጠይቁ ተዛማጅ የግዕዝ ሥነ-መለኮት ቃላት እዚህ ይታያሉ።
+                </p>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </div>

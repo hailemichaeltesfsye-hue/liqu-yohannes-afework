@@ -43,84 +43,97 @@ export const AgentGraphVisualizer: React.FC<AgentGraphVisualizerProps> = ({
     }
   };
 
-  return (
-    <div className="bg-white/95 border-2 border-[#c68a18]/40 rounded-2xl p-4 shadow-md text-stone-900">
-      <div className="flex items-center justify-between pb-3 border-b border-amber-900/10">
-        <div className="flex items-center gap-2">
-          <div className="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse" />
+  if (steps.length === 0) {
+    return (
+      <div className="sanctuary-card rounded-2xl p-5 text-stone-700">
+        <div className="flex items-center justify-between pb-3 border-b border-[#b47614]/15">
           <h3 className="text-sm font-bold text-[#80182a] font-serif-ethiopic">
-            የሊቃውንት ወኪሎች የሥራ ሂደት (Multi-Agent Supervisor Graph)
+            የሊቃውንት ወኪሎች የሥራ ፍሰት (Multi-Agent Orchestration)
           </h3>
+          <span className="text-xs text-stone-500">Ready</span>
         </div>
-        <span className="text-[11px] px-2 py-0.5 rounded bg-amber-50 border border-[#c68a18]/40 text-stone-700 font-semibold">
-          ፈጣን ፍሰት (Fast Workflow)
+        <p className="mt-3 text-xs text-stone-600 font-serif-ethiopic leading-relaxed">
+          ጥያቄ ሲጠይቁ ዋናው ሱፐርቫይዘር ተገቢውን የብሉይ፣ የሐዲስ፣ የገዳማዊና የሊቃውንት ወኪል መርጦ ከተረጋገጡ ምንጮችና ከCritic Judge ጋር በቀጥታ ያቀናጃል።
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="sanctuary-card rounded-2xl p-5 text-stone-900">
+      <div className="flex items-center justify-between pb-3 border-b border-[#b47614]/15">
+        <h3 className="text-sm font-bold text-[#80182a] font-serif-ethiopic">
+          የሊቃውንት ወኪሎች የሥራ ፍሰት (Multi-Agent Orchestration)
+        </h3>
+        <span className="text-xs text-stone-500 tabular-nums">
+          {steps.filter((s) => s.status === "completed").length} / {steps.length} completed
         </span>
       </div>
 
       {plan?.routingReason && (
-        <div className="mt-2.5 p-2 rounded-lg bg-amber-50/80 border border-amber-200 text-[11px] text-stone-700">
+        <p className="mt-3 text-xs text-stone-700 font-serif-ethiopic leading-relaxed">
           <span className="font-bold text-[#80182a]">የሱፐርቫይዘር ውሳኔ፡ </span>
           {plan.routingReason}
-        </div>
+        </p>
       )}
 
-      {/* Visual Workflow Steps */}
-      <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+      <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         {steps.map((step) => {
           const Icon = getAgentIcon(step.agent);
-          const isActive = activeAgent === step.agent || step.status === "running";
+          const isActive = step.status === "running" || (activeAgent === step.agent && step.status !== "completed");
           const isCompleted = step.status === "completed";
 
           return (
             <div
               key={step.agent}
-              className={`relative p-3 rounded-xl border transition-all duration-300 flex flex-col justify-between shadow-sm ${
+              className={`p-3 rounded-xl border transition-colors flex flex-col justify-between ${
                 isActive
-                  ? "bg-amber-100/90 border-[#c68a18] ring-2 ring-[#c68a18]/30"
+                  ? "bg-amber-50 border-[#b47614]"
                   : isCompleted
-                  ? "bg-emerald-50/80 border-emerald-200"
-                  : "bg-stone-50 border-stone-200 opacity-80"
+                  ? "bg-[#f4faf6] border-emerald-200"
+                  : "bg-[#faf7f0] border-stone-200"
               }`}
             >
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-2">
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-2.5 min-w-0">
                   <div
-                    className={`w-7 h-7 rounded-lg flex items-center justify-center shadow-sm ${
+                    className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
                       isActive
                         ? "bg-[#80182a] text-white"
                         : isCompleted
-                        ? "bg-emerald-600 text-white"
+                        ? "bg-emerald-700 text-white"
                         : "bg-stone-200 text-stone-600"
                     }`}
                   >
-                    <Icon className="w-4 h-4" />
+                    <Icon className="w-3.5 h-3.5" />
                   </div>
-                  <div>
-                    <h4 className="text-xs font-bold text-stone-800">
+                  <div className="min-w-0">
+                    <h4 className="text-xs font-bold text-stone-900 font-serif-ethiopic truncate">
                       {step.agentNameAmharic}
                     </h4>
-                    <span className="text-[10px] text-stone-500 block">
+                    <span className="text-[11px] text-stone-500 block truncate">
                       {step.agentNameEnglish}
                     </span>
                   </div>
                 </div>
 
                 {isCompleted ? (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                  <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
                 ) : isActive ? (
-                  <Clock className="w-4 h-4 text-[#80182a] animate-spin" />
+                  <Clock className="w-4 h-4 text-[#80182a] animate-spin shrink-0" />
                 ) : null}
               </div>
 
-              <p className="mt-2 text-[10px] text-stone-600 line-clamp-2 leading-relaxed">
+              <p className="mt-2 text-[11px] text-stone-600 line-clamp-2 leading-relaxed">
                 {step.taskDescription}
               </p>
 
-              {step.durationMs && (
-                <span className="mt-1 text-[9px] text-stone-400 self-end">
-                  {step.durationMs}ms
+              <div className="mt-1.5 flex items-center justify-between text-[10px] text-stone-500 tabular-nums">
+                <span>
+                  {isActive ? "Running..." : isCompleted ? "Verified" : "Queued"}
                 </span>
-              )}
+                {step.durationMs !== undefined && <span>{step.durationMs}ms</span>}
+              </div>
             </div>
           );
         })}

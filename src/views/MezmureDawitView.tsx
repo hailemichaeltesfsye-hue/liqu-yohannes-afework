@@ -261,8 +261,8 @@ export const MezmureDawitView: React.FC<MezmureDawitViewProps> = () => {
               <span className="text-xs font-bold text-[#80182a] font-serif-ethiopic uppercase tracking-wider block">
                 ቀዳሚው የግዕዝ ንባብ (Ge'ez Original Psalm)
               </span>
-              <p className="text-base sm:text-lg font-serif-ethiopic text-stone-900 leading-relaxed italic border-l-4 border-[#c68a18] pl-4">
-                "{selectedPsalm.keyVerseGeez}"
+              <p className="text-base sm:text-lg font-serif-ethiopic text-stone-900 leading-relaxed italic">
+                “{selectedPsalm.keyVerseGeez}”
               </p>
             </div>
 

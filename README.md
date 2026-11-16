@@ -1,4 +1,4 @@
-# ሊቁ ዮሐንስ አፈወቅ (LIQU YOHANNES AFEWOK)
+# ሊቁ ዮሐንስ አፈወርቅ (LIQU YOHANNES AFEWORK)
 ### **Ethiopian Orthodox Tewahedo Christian AI Teacher, Interactive Theology & Christian Education Platform**
 **Built with devotion by Deacon Hailemichael Tesfaye (በዲያቆን ኃይለሚካኤል ተስፋዬ የተዘጋጀ)**
 
@@ -6,19 +6,19 @@
 
 ## ✞ መቅድም (Overview & Vision)
 
-**“ሊቁ ዮሐንስ አፈወቅ” (LIQU YOHANNES AFEWOK)** is a world-class, production-grade Christian AI educational platform designed to serve as a **Real-Time Digital Christian Teacher**. Rooted in the ancient, apostolic traditions of the **Ethiopian Orthodox Tewahedo Church**, the platform teaches the Gospel of Jesus Christ, Scripture (81-Book Canon), Christian ethics, the Seven Mysteries, Patristic theology, and church history through evidence-grounded AI interaction and voice synthesis.
+**“ሊቁ ዮሐንስ አፈወርቅ” (LIQU YOHANNES AFEWORK)** is a world-class, production-grade Christian AI educational platform designed to serve as a **Real-Time Digital Christian Teacher**. Rooted in the ancient, apostolic traditions of the **Ethiopian Orthodox Tewahedo Church**, the platform teaches the Gospel of Jesus Christ, Scripture (81-Book Canon), Christian ethics, the Seven Mysteries, Patristic theology, and church history through evidence-grounded AI interaction and voice synthesis.
 
-Unlike generic chatbots, **ሊቁ ዮሐንስ አፈወቅ** simulates a living, digital classroom with an animated Orthodox teacher avatar, dynamic audio wave visualizations, real-time agent workflow graphs, authentic Ge'ez liturgical chants, daily Synaxarium readings, and certified student examinations.
+Unlike generic chatbots, **ሊቁ ዮሐንስ አፈወርቅ** simulates a living, digital classroom with an animated Orthodox teacher avatar, dynamic audio wave visualizations, real-time agent workflow graphs, authentic Ge'ez liturgical chants, daily Synaxarium readings, and certified student examinations.
 
 ---
 
 ## 🏛️ Official Product Identity
 
-- **Official Amharic Name:** ሊቁ ዮሐንስ አፈወቅ
-- **Official English Transliteration:** LIQU YOHANNES AFEWOK
+- **Official Amharic Name:** ሊቁ ዮሐንስ አፈወርቅ
+- **Official English Transliteration:** LIQU YOHANNES AFEWORK
 - **Architect & Builder:** **Deacon Hailemichael Tesfaye (ዲያቆን ኃይለሚካኤል ተስፋዬ)**
 - **AI Persona & Boundary:** The AI introduces itself strictly as:
-  > *"ሊቁ ዮሐንስ አፈወቅ — an AI educational teacher for Christian and Ethiopian Orthodox Tewahedo studies."*
+  > *"ሊቁ ዮሐንስ አፈወርቅ — an AI educational teacher for Christian and Ethiopian Orthodox Tewahedo studies."*
   It never claims to be a living human, monk, priest, bishop, or historical saint, operating with Christian humility, love, and strict source fidelity.
 
 ---
@@ -98,7 +98,7 @@ Exhaustive biblical, patristic, and apologetic defense for:
 ### 12. የዕለቱ ስንክሳር፣ ያሬዳዊ ዜማና የትምህርት ምስክር ወረቀት
 - **Daily Synaxarium**: Real-time Ethiopian calendar date, feast commemorations, and liturgical readings.
 - **St. Yared Chants (ያሬዳዊ ዜማ)**: Interactive Web Audio API synthesizer playing Ge'ez, Ezel, and Araray modes.
-- **Theological Exam & Certificate**: 5-question comprehensive quiz generating an official printable **Certificate of Orthodox Theological Education** signed by *ሊቁ ዮሐንስ አፈወቅ* and *Deacon Hailemichael Tesfaye*.
+- **Theological Exam & Certificate**: 5-question comprehensive quiz generating an official printable **Certificate of Orthodox Theological Education** signed by *ሊቁ ዮሐንስ አፈወርቅ* and *Deacon Hailemichael Tesfaye*.
 
 ---
 

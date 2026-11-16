@@ -205,9 +205,9 @@ export const ORTHODOX_KNOWLEDGE_BASE: SourceDocument[] = [
   {
     id: "src_patristic_chrysostom_forgiveness",
     title: "On Forgiveness and Christian Mercy",
-    titleAmharic: "ስለ ይቅርታ እና ስለ ምሕረት - ቅዱስ ዮሐንስ አፈወቅ",
-    author: "Saint John Chrysostom (Yohannes Afewok)",
-    authorAmharic: "ሊቁ ቅዱስ ዮሐንስ አፈወቅ",
+    titleAmharic: "ስለ ይቅርታ እና ስለ ምሕረት - ቅዱስ ዮሐንስ አፈወርቅ",
+    author: "Saint John Chrysostom (Yohannes Afework)",
+    authorAmharic: "ሊቁ ቅዱስ ዮሐንስ አፈወርቅ",
     tradition: "Patristic",
     book: "Homilies on Matthew",
     chapter: "Homily 19",
@@ -215,7 +215,7 @@ export const ORTHODOX_KNOWLEDGE_BASE: SourceDocument[] = [
     language: "Amharic",
     sourceType: "Patristic",
     topic: ["Forgiveness", "Mercy", "Christian Ethics", "Prayer", "Humility"],
-    content: "ሊቁ ቅዱስ ዮሐንስ አፈወቅ እንዲህ ያስተምራል፡ 'ባልንጀራህን ይቅር የማትለው ከሆነ፥ እንዴት እግዚአብሔር አንተን ይቅር እንዲልህ ትለምናለህ? ጸሎትህ ከመንበሩ የሚደርሰውና ተቀባይነት የሚያገኘው ልብህ በበቀል ካልቆሸሸ ብቻ ነው። ጠላትህን መውደድ እና ይቅር ማለት የክርስቲያን ከፍታና የእውነተኛ እምነት መገለጫ ነው። ክርስቶስ በመስቀል ላይ ሆኖ 'አባት ሆይ የሚያደርጉትን አያውቁምና ይቅር በላቸው' እንዳለ፥ እኛም የበደሉንን ሁሉ ከልብ ይቅር ልንል ይገባል።'",
+    content: "ሊቁ ቅዱስ ዮሐንስ አፈወርቅ እንዲህ ያስተምራል፡ 'ባልንጀራህን ይቅር የማትለው ከሆነ፥ እንዴት እግዚአብሔር አንተን ይቅር እንዲልህ ትለምናለህ? ጸሎትህ ከመንበሩ የሚደርሰውና ተቀባይነት የሚያገኘው ልብህ በበቀል ካልቆሸሸ ብቻ ነው። ጠላትህን መውደድ እና ይቅር ማለት የክርስቲያን ከፍታና የእውነተኛ እምነት መገለጫ ነው። ክርስቶስ በመስቀል ላይ ሆኖ 'አባት ሆይ የሚያደርጉትን አያውቁምና ይቅር በላቸው' እንዳለ፥ እኛም የበደሉንን ሁሉ ከልብ ይቅር ልንል ይገባል።'",
     geezText: "ሶበ ኢትኅድጉ ለሰብእ ጌጋዮሙ እግዚአብሔርሂ ኢይኅድግ ለክሙ ጌጋየክሙ...",
     confidenceScore: 0.98,
     citation: "St. John Chrysostom, Homily XIX on Matthew (PG 57)"

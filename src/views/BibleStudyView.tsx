@@ -163,8 +163,8 @@ export const BibleStudyView: React.FC<BibleStudyViewProps> = () => {
                 </span>
               </div>
 
-              <blockquote className="my-3 text-base sm:text-lg font-serif-ethiopic text-stone-900 leading-relaxed italic border-l-4 border-[#c68a18] pl-4">
-                "{studyResult.scriptureText}"
+              <blockquote className="my-3 text-base sm:text-lg font-serif-ethiopic text-stone-900 leading-relaxed italic bg-[#faf7f0] p-4 rounded-xl border border-[#b47614]/25">
+                “{studyResult.scriptureText}”
               </blockquote>
 
               {studyResult.geezText && (

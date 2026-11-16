@@ -1,8 +1,7 @@
-import React from "react";
+import React, { useState, useRef, useEffect } from "react";
 import {
   BookOpen,
   GraduationCap,
-  Sparkles,
   Volume2,
   VolumeX,
   Compass,
@@ -15,6 +14,9 @@ import {
   ShieldCheck,
   Languages,
   Music,
+  ChevronDown,
+  Menu,
+  X,
 } from "lucide-react";
 import { SupportedLanguage, LearningLevel } from "../types";
 
@@ -51,6 +53,29 @@ const LEVELS: LearningLevel[] = [
   "Teacher / Preacher",
 ];
 
+const PRIMARY_NAV = [
+  { id: "teacher", label: "Classroom" },
+  { id: "bible", label: "Scripture" },
+  { id: "six_pillars", label: "Six Pillars" },
+  { id: "mezmur_dawit", label: "Psalms (150)" },
+];
+
+const ALL_STUDIES = [
+  { id: "teacher", am: "የቀጥታ ትምህርት አዳራሽ", en: "Live Classroom", icon: GraduationCap },
+  { id: "six_pillars", am: "ስድስቱ መሠረተ-እምነቶች", en: "Six Pillars of Faith", icon: ShieldCheck },
+  { id: "bible", am: "የመጽሐፍ ቅዱስ ጥናት", en: "81-Book Bible Study", icon: BookOpen },
+  { id: "mezmur_dawit", am: "መዝሙረ ዳዊት (150)", en: "Psalms of David", icon: Scroll },
+  { id: "synaxarium_hymns", am: "ስንክሳር፣ ያሬዳዊ ዜማና ፈተና", en: "Synaxarium, Zema & Exam", icon: Music },
+  { id: "mysteries", am: "ሰባቱ ምሥጢራት", en: "Seven Mysteries", icon: Church },
+  { id: "theology", am: "ተዋሕዶ ሥነ-መለኮትና ግዕዝ", en: "Tewahedo Theology & Ge'ez", icon: Layers },
+  { id: "ethics", am: "ክርስትናዊ ሥነ-ምግባር", en: "Christian Ethics", icon: Compass },
+  { id: "love_journey", am: "የክርስቶስ ፍቅርና የዘላለም ሕይወት", en: "Christ's Love & Eternal Life", icon: Heart },
+  { id: "apologetics", am: "የንጽጽር ሥነ-መለኮት", en: "Comparative Theology", icon: Scale },
+  { id: "history", am: "የቤተ ክርስቲያን ታሪክና ጉባኤያት", en: "Church History & Councils", icon: History },
+  { id: "preacher", am: "የስብከት አጋዥ", en: "Preacher & Sermon Studio", icon: GraduationCap },
+  { id: "sources", am: "የምንጮች ቤተ-መጻሕፍት", en: "Verified Source Library", icon: BookOpen },
+];
+
 export const Navbar: React.FC<NavbarProps> = ({
   currentTab,
   onSelectTab,
@@ -61,125 +86,214 @@ export const Navbar: React.FC<NavbarProps> = ({
   isMuted,
   onToggleMute,
 }) => {
+  const [directoryOpen, setDirectoryOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleOutside = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setDirectoryOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, []);
+
+  const isSecondaryActive = !PRIMARY_NAV.some((item) => item.id === currentTab);
+
   return (
-    <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-xl border-b border-[#c68a18]/35 text-stone-900 shadow-md">
-      {/* Top Banner with Strict Branding & Ornate Cross Crest */}
-      <div className="max-w-7xl mx-auto px-4 py-2.5 sm:py-3 flex items-center justify-between border-b border-amber-900/10">
-        <div className="flex items-center gap-3 cursor-pointer" onClick={() => onSelectTab("teacher")}>
-          {/* Imperial Ethiopian Cross Crest */}
-          <div className="relative w-11 h-11 rounded-2xl bg-gradient-to-tr from-[#80182a] via-[#a81c37] to-[#dfb13c] p-0.5 shadow-md">
-            <div className="w-full h-full rounded-[14px] bg-[#fffdfa] flex items-center justify-center border border-[#dfb13c]/60">
-              <span className="text-xl font-bold text-[#80182a] font-serif drop-shadow-sm">
-                ✝
-              </span>
-            </div>
-            <div className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping opacity-75" />
-          </div>
+    <header className="sticky top-0 z-50 bg-[#fffdf8]/95 backdrop-blur-md border-b border-[#b47614]/25 text-stone-900">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
+        {/* Zone 1: Clean Single-Line Brand Wordmark */}
+        <button
+          onClick={() => {
+            onSelectTab("teacher");
+            setDirectoryOpen(false);
+          }}
+          title="ሊቁ ዮሐንስ አፈወርቅ | Liqu Yohannes Afework"
+          className="text-lg sm:text-xl font-bold tracking-tight gold-gradient-text font-serif-ethiopic whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#80182a] rounded"
+        >
+          ሊቁ ዮሐንስ አፈወርቅ
+        </button>
 
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-xl md:text-2xl font-bold tracking-tight gold-gradient-text font-serif-ethiopic">
-                ሊቁ ዮሐንስ አፈወቅ
-              </span>
-              <span className="hidden sm:inline-flex items-center px-2.5 py-0.5 text-[10px] font-bold bg-[#80182a] text-[#fffdf8] rounded-full border border-[#dfb13c]/60 shadow-sm font-serif-ethiopic">
-                ኦርቶዶክሳዊ ዲጂታል መምህር
-              </span>
-            </div>
-            <p className="text-[11px] text-stone-600 font-medium tracking-wide">
-              LIQU YOHANNES AFEWOK <span className="text-[#c68a18] font-bold">•</span> Christian AI Teacher & Theological Engine
-            </p>
-          </div>
-        </div>
+        {/* Zone 2: Concise Single-Line Navigation Links + Studies Directory */}
+        <nav className="hidden lg:flex items-center gap-6 text-sm font-medium text-stone-700" ref={menuRef}>
+          {PRIMARY_NAV.map((item) => {
+            const active = currentTab === item.id;
+            return (
+              <button
+                key={item.id}
+                onClick={() => {
+                  onSelectTab(item.id);
+                  setDirectoryOpen(false);
+                }}
+                className={`py-1 whitespace-nowrap shrink-0 cursor-pointer transition-colors border-b-2 ${
+                  active
+                    ? "text-[#80182a] border-[#80182a] font-semibold"
+                    : "text-stone-600 border-transparent hover:text-[#80182a]"
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
 
-        {/* Global Controls */}
-        <div className="flex items-center gap-2 sm:gap-3">
-          {/* Language Selector */}
-          <div className="flex items-center gap-1.5 bg-amber-50/80 px-2.5 py-1.5 rounded-xl border border-[#c68a18]/40 hover:border-[#c68a18] text-xs transition shadow-sm">
-            <Languages className="w-3.5 h-3.5 text-[#80182a]" />
+          <div className="relative">
+            <button
+              onClick={() => setDirectoryOpen(!directoryOpen)}
+              className={`flex items-center gap-1 py-1 whitespace-nowrap shrink-0 cursor-pointer transition-colors border-b-2 ${
+                isSecondaryActive || directoryOpen
+                  ? "text-[#80182a] border-[#80182a] font-semibold"
+                  : "text-stone-600 border-transparent hover:text-[#80182a]"
+              }`}
+            >
+              <span>All Studies</span>
+              <ChevronDown className={`w-3.5 h-3.5 transition-transform ${directoryOpen ? "rotate-180" : ""}`} />
+            </button>
+
+            {directoryOpen && (
+              <div className="absolute left-0 mt-3 w-[560px] bg-white border border-[#b47614]/30 rounded-2xl shadow-xl p-4 grid grid-cols-2 gap-1.5 z-50">
+                {ALL_STUDIES.map((study) => {
+                  const Icon = study.icon;
+                  const active = currentTab === study.id;
+                  return (
+                    <button
+                      key={study.id}
+                      onClick={() => {
+                        onSelectTab(study.id);
+                        setDirectoryOpen(false);
+                      }}
+                      className={`flex items-start gap-2.5 p-2.5 rounded-xl text-left transition-colors cursor-pointer ${
+                        active
+                          ? "bg-[#80182a] text-white"
+                          : "hover:bg-amber-50/80 text-stone-800"
+                      }`}
+                    >
+                      <Icon className={`w-4 h-4 mt-0.5 shrink-0 ${active ? "text-amber-200" : "text-[#80182a]"}`} />
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold font-serif-ethiopic truncate">{study.am}</div>
+                        <div className={`text-[11px] truncate ${active ? "text-amber-100" : "text-stone-500"}`}>
+                          {study.en}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </nav>
+
+        {/* Zone 3: Single Compact Control Group */}
+        <div className="flex items-center gap-2 shrink-0">
+          <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#faf5e9] border border-[#b47614]/25 text-xs">
+            <Languages className="w-3.5 h-3.5 text-[#80182a] shrink-0" />
             <select
+              aria-label="Language"
               value={language}
               onChange={(e) => onChangeLanguage(e.target.value as SupportedLanguage)}
-              className="bg-transparent text-stone-800 text-xs focus:outline-none cursor-pointer font-serif-ethiopic font-semibold"
+              className="bg-transparent text-stone-800 text-xs font-medium focus:outline-none cursor-pointer font-serif-ethiopic"
             >
               {LANGUAGES.map((l) => (
-                <option key={l} value={l} className="bg-white text-stone-900">
-                  {l === "Amharic" ? "አማርኛ (Amharic)" : l}
+                <option key={l} value={l}>
+                  {l === "Amharic" ? "አማርኛ" : l}
                 </option>
               ))}
             </select>
           </div>
 
-          {/* Learning Level */}
-          <div className="hidden lg:flex items-center gap-1.5 bg-amber-50/80 px-2.5 py-1.5 rounded-xl border border-[#c68a18]/40 hover:border-[#c68a18] text-xs transition shadow-sm">
-            <GraduationCap className="w-3.5 h-3.5 text-[#80182a]" />
+          <div className="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#faf5e9] border border-[#b47614]/25 text-xs">
+            <GraduationCap className="w-3.5 h-3.5 text-[#80182a] shrink-0" />
             <select
+              aria-label="Learning level"
               value={learningLevel}
               onChange={(e) => onChangeLevel(e.target.value as LearningLevel)}
-              className="bg-transparent text-stone-800 text-xs focus:outline-none cursor-pointer font-semibold"
+              className="bg-transparent text-stone-800 text-xs font-medium focus:outline-none cursor-pointer"
             >
               {LEVELS.map((lvl) => (
-                <option key={lvl} value={lvl} className="bg-white text-stone-900">
+                <option key={lvl} value={lvl}>
                   {lvl}
                 </option>
               ))}
             </select>
           </div>
 
-          {/* Sound Mute Toggle */}
           <button
             onClick={onToggleMute}
-            title={isMuted ? "ድምፅ ክፈት (Unmute Audio)" : "ድምፅ ዝጋ (Mute Audio)"}
-            className={`p-2 rounded-xl border transition cursor-pointer shadow-sm ${
+            title={isMuted ? "Unmute Audio" : "Mute Audio"}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
               isMuted
-                ? "bg-stone-200 text-stone-500 border-stone-300"
-                : "bg-gradient-to-r from-[#80182a] to-[#a81c37] text-[#fffdf8] border-[#dfb13c]/60 shadow-[0_2px_8px_rgba(128,24,42,0.25)]"
+                ? "bg-stone-200 text-stone-700 hover:bg-stone-300"
+                : "bg-[#80182a] text-white hover:bg-[#691221]"
             }`}
           >
-            {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+            {isMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+            <span className="hidden md:inline">{isMuted ? "Muted" : "Voice On"}</span>
+          </button>
+
+          <button
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-label="Open study navigation"
+            className="lg:hidden p-2 rounded-lg border border-[#b47614]/30 text-stone-700 hover:bg-amber-50 cursor-pointer"
+          >
+            {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
         </div>
       </div>
 
-      {/* Navigation Tabs Bar with Illuminated Manuscript Aesthetic */}
-      <nav className="max-w-7xl mx-auto px-4 overflow-x-auto scrollbar-none">
-        <div className="flex items-center space-x-1.5 py-2 min-w-max text-xs sm:text-sm font-medium">
-          {[
-            { id: "teacher", label: "ክፍለ-ትምህርት (Live Teacher)", icon: Sparkles },
-            { id: "six_pillars", label: "ስድስቱ መሠረተ-እምነቶች", icon: ShieldCheck },
-            { id: "mezmur_dawit", label: "መዝሙረ ዳዊት (150)", icon: Scroll },
-            { id: "synaxarium_hymns", label: "ስንክሳር፣ ያሬዳዊ ዜማና ፈተና", icon: Music },
-            { id: "bible", label: "የመጽሐፍ ቅዱስ ጥናት", icon: BookOpen },
-            { id: "ethics", label: "ክርስትናዊ ሥነ-ምግባር", icon: Compass },
-            { id: "mysteries", label: "ሰባቱ ምሥጢራት", icon: Church },
-            { id: "love_journey", label: "የክርስቶስ ፍቅርና የዘላለም ሕይወት", icon: Heart },
-            { id: "theology", label: "ተዋሕዶ ሥነ-መለኮት", icon: Layers },
-            { id: "apologetics", label: "የንጽጽር ሥነ-መለኮት", icon: Scale },
-            { id: "history", label: "የቤተ ክርስቲያን ታሪክና ጉባኤያት", icon: History },
-            { id: "preacher", label: "የስብከት አጋዥ", icon: GraduationCap },
-            { id: "sources", label: "የምንጮች ቤተ-መጻሕፍት", icon: BookOpen },
-          ].map((item) => {
-            const Icon = item.icon;
-            const active = currentTab === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => onSelectTab(item.id)}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl transition-all whitespace-nowrap cursor-pointer ${
-                  active
-                    ? "bg-gradient-to-r from-[#80182a] to-[#a81c37] text-[#fffdf8] border border-[#c68a18] shadow-[0_2px_10px_rgba(128,24,42,0.3)] font-bold font-serif-ethiopic scale-[1.02]"
-                    : "text-stone-700 hover:text-[#80182a] hover:bg-amber-100/60 border border-transparent font-serif-ethiopic"
-                }`}
-              >
-                <Icon className={`w-3.5 h-3.5 ${active ? "text-amber-200" : "text-stone-500"}`} />
-                <span>{item.label}</span>
-              </button>
-            );
-          })}
+      {/* Mobile Navigation Drawer */}
+      {mobileMenuOpen && (
+        <div className="lg:hidden border-t border-[#b47614]/20 bg-[#fffdf8] px-4 py-3 space-y-2 max-h-[75vh] overflow-y-auto">
+          <div className="flex items-center gap-2 pb-2 border-b border-stone-200 sm:hidden">
+            <select
+              value={language}
+              onChange={(e) => onChangeLanguage(e.target.value as SupportedLanguage)}
+              className="flex-1 bg-[#faf5e9] border border-[#b47614]/25 rounded-lg px-2.5 py-2 text-xs text-stone-800"
+            >
+              {LANGUAGES.map((l) => (
+                <option key={l} value={l}>
+                  {l === "Amharic" ? "አማርኛ (Amharic)" : l}
+                </option>
+              ))}
+            </select>
+            <select
+              value={learningLevel}
+              onChange={(e) => onChangeLevel(e.target.value as LearningLevel)}
+              className="flex-1 bg-[#faf5e9] border border-[#b47614]/25 rounded-lg px-2.5 py-2 text-xs text-stone-800"
+            >
+              {LEVELS.map((lvl) => (
+                <option key={lvl} value={lvl}>
+                  {lvl}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+            {ALL_STUDIES.map((study) => {
+              const Icon = study.icon;
+              const active = currentTab === study.id;
+              return (
+                <button
+                  key={study.id}
+                  onClick={() => {
+                    onSelectTab(study.id);
+                    setMobileMenuOpen(false);
+                  }}
+                  className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-xs cursor-pointer ${
+                    active ? "bg-[#80182a] text-white font-semibold" : "text-stone-800 hover:bg-amber-50"
+                  }`}
+                >
+                  <Icon className="w-4 h-4 shrink-0" />
+                  <span className="font-serif-ethiopic truncate">
+                    {study.am} · {study.en}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </nav>
-
-      {/* Thin Gold & Crimson Harag Line at the Base of the Header */}
-      <div className="h-[2px] bg-gradient-to-r from-transparent via-[#c68a18] to-transparent opacity-75" />
+      )}
     </header>
   );
 };

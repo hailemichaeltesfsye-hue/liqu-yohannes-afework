@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Scale, ShieldCheck, BookOpen, AlertCircle, Sparkles, CheckCircle2 } from "lucide-react";
+import { Scale, ShieldCheck, Sparkles, Search, Loader2 } from "lucide-react";
 import { SupportedLanguage } from "../types";
 
 interface ApologeticsViewProps {
@@ -89,7 +89,7 @@ const APOLOGETICS_DATA: ApologeticsTopic[] = [
     primarySources: [
       "ማቴዎስ 28:19; ዮሐንስ 1:1, 14",
       "የኒቅያ ጉባኤ (325 ዓ.ም.)",
-      "ቅዱስ ዮሐንስ አፈወቅ - ድርሳን በዮሐንስ ወንጌል ላይ",
+      "ቅዱስ ዮሐንስ አፈወርቅ - ድርሳን በዮሐንስ ወንጌል ላይ",
     ],
     scripturalEvidence:
       "ቆላስይስ 2:9 ('የመለኮት ሙላት ሁሉ በሰውነት ተገልጦ በእርሱ ይኖራልና'); ዮሐንስ 10:30 ('እኔና አብ አንድ ነን'); 1 ዮሐንስ 5:20።",
@@ -111,20 +111,108 @@ const APOLOGETICS_DATA: ApologeticsTopic[] = [
 
 export const ApologeticsView: React.FC<ApologeticsViewProps> = () => {
   const [selectedTopic, setSelectedTopic] = useState<ApologeticsTopic>(APOLOGETICS_DATA[0]);
+  const [customTopic, setCustomTopic] = useState("");
+  const [customTradition, setCustomTradition] = useState("Protestant");
+  const [isComparing, setIsComparing] = useState(false);
+
+  const handleDynamicCompare = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!customTopic.trim() || isComparing) return;
+    setIsComparing(true);
+    try {
+      const res = await fetch("/api/mcp/execute", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          toolName: "compare_traditions",
+          args: {
+            topic: customTopic.trim(),
+            comparedTradition: customTradition,
+          },
+        }),
+      });
+      const data = await res.json();
+      if (data && data.orthodoxPosition) {
+        setSelectedTopic({
+          id: `custom_${Date.now()}`,
+          topicTitle: data.topic || customTopic.trim(),
+          comparedTradition: (data.comparedTradition || customTradition) as any,
+          orthodoxPosition: data.orthodoxPosition,
+          otherPosition: data.otherPosition || "",
+          primarySources: Array.isArray(data.primarySources) ? data.primarySources : [],
+          scripturalEvidence: data.scripturalEvidence || "",
+          historicalContext: data.historicalContext || "",
+          similarities: Array.isArray(data.similarities) ? data.similarities : [],
+          differences: Array.isArray(data.differences) ? data.differences : [],
+          reasonedConclusion: data.reasonedConclusion || "",
+        });
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsComparing(false);
+    }
+  };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-6 space-y-6">
-      {/* Banner */}
-      <div className="bg-[#141110] border border-stone-800 rounded-2xl p-5 shadow-lg">
-        <div className="flex items-center gap-2">
-          <Scale className="w-5 h-5 text-[#d4af37]" />
-          <h1 className="text-xl sm:text-2xl font-bold text-[#f5e7b2] font-serif-ethiopic">
-            የንጽጽር ሥነ-መለኮትና አፖሎጂቲክስ (Christian Apologetics & Comparative Theology)
-          </h1>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+      {/* Sanctuary Header + Dynamic Comparison Bar */}
+      <div className="sanctuary-card rounded-2xl p-6 space-y-4">
+        <div>
+          <div className="flex items-center gap-2.5">
+            <Scale className="w-5 h-5 text-[#80182a]" />
+            <h1 className="text-xl sm:text-2xl font-bold text-[#80182a] font-serif-ethiopic">
+              የንጽጽር ሥነ-መለኮትና አፖሎጂቲክስ (Christian Apologetics &amp; Comparative Theology)
+            </h1>
+          </div>
+          <p className="text-xs sm:text-sm text-stone-600 mt-1 font-serif-ethiopic">
+            እውነት + ማስረጃ + ምክንያታዊ ውይይት + አክብሮት። ሰዎችን ሳያጠቁ አስተምህሮንና ምንጮችን በቅዱሳት መጻሕፍትና በታሪክ ማስረጃ ማመዛዘን።
+          </p>
         </div>
-        <p className="text-xs sm:text-sm text-stone-300 mt-1">
-          እውነት + ማስረጃ + ምክንያታዊ ውይይት + አክብሮት። ሰዎችን ሳያጠቁ አስተምህሮንና ምንጮችን በቅዱሳት መጻሕፍትና በታሪክ ማስረጃ ማመዛዘን።
-        </p>
+
+        <form onSubmit={handleDynamicCompare} className="grid grid-cols-1 md:grid-cols-12 gap-2.5 pt-2 border-t border-[#b47614]/15">
+          <div className="md:col-span-6 relative">
+            <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-3" />
+            <input
+              type="text"
+              value={customTopic}
+              onChange={(e) => setCustomTopic(e.target.value)}
+              placeholder="ሌላ ርእስ ያነጻጽሩ (ምሳሌ፡ ቅዱስ ቍርባን፣ አማላጅነት፣ ጥምቀት)..."
+              className="w-full bg-[#faf7f0] border border-[#b47614]/30 rounded-xl pl-10 pr-3.5 py-2.5 text-xs sm:text-sm text-stone-900 font-serif-ethiopic focus:outline-none focus:border-[#80182a]"
+            />
+          </div>
+          <div className="md:col-span-3">
+            <select
+              value={customTradition}
+              onChange={(e) => setCustomTradition(e.target.value)}
+              className="w-full bg-[#faf7f0] border border-[#b47614]/30 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-stone-900 font-serif-ethiopic focus:outline-none focus:border-[#80182a]"
+            >
+              <option value="Protestant">Protestant (ፕሮቴስታንት)</option>
+              <option value="Catholic">Catholic (ሮማ ካቶሊክ)</option>
+              <option value="Islam">Islam (እስልምና)</option>
+              <option value="Judaism">Judaism (ይሁዲነት)</option>
+            </select>
+          </div>
+          <div className="md:col-span-3">
+            <button
+              type="submit"
+              disabled={isComparing || !customTopic.trim()}
+              className="w-full px-4 py-2.5 rounded-xl bg-[#80182a] hover:bg-[#580c16] text-white text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer whitespace-nowrap"
+            >
+              {isComparing ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>በመተንተን ላይ...</span>
+                </>
+              ) : (
+                <>
+                  <Sparkles className="w-4 h-4 text-amber-200" />
+                  <span>አነጻጽር (Compare)</span>
+                </>
+              )}
+            </button>
+          </div>
+        </form>
       </div>
 
       {/* Comparison Topics Selector */}
@@ -135,18 +223,20 @@ export const ApologeticsView: React.FC<ApologeticsViewProps> = () => {
             <button
               key={t.id}
               onClick={() => setSelectedTopic(t)}
-              className={`p-3.5 rounded-xl text-left border transition ${
+              className={`p-4 rounded-xl text-left border transition cursor-pointer ${
                 isSelected
-                  ? "bg-[#80182a] text-[#f5e7b2] border-[#d4af37] shadow-lg font-bold"
-                  : "bg-[#141110] text-stone-300 border-stone-800 hover:border-amber-900/60"
+                  ? "bg-[#80182a] text-white border-[#80182a] shadow-sm font-bold"
+                  : "bg-white/95 text-stone-800 border-[#b47614]/25 hover:border-[#80182a]/40 hover:bg-[#faf7f0]"
               }`}
             >
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] px-2 py-0.5 rounded bg-stone-900 text-amber-200 border border-stone-800">
-                  ተነጻጻሪ፡ {t.comparedTradition}
-                </span>
-              </div>
-              <h3 className="text-xs sm:text-sm font-serif-ethiopic mt-2 leading-snug">
+              <span
+                className={`text-[11px] font-semibold uppercase tracking-wide block ${
+                  isSelected ? "text-amber-200" : "text-[#b47614]"
+                }`}
+              >
+                ተነጻጻሪ ወገን · {t.comparedTradition}
+              </span>
+              <h3 className="text-xs sm:text-sm font-serif-ethiopic mt-1.5 leading-snug">
                 {t.topicTitle}
               </h3>
             </button>
@@ -154,33 +244,33 @@ export const ApologeticsView: React.FC<ApologeticsViewProps> = () => {
         })}
       </div>
 
-      {/* 9-Part Mandatory Apologetics Comparison Structure Card */}
-      <div className="bg-[#181312] border-2 border-[#d4af37]/40 rounded-2xl p-6 sm:p-8 shadow-2xl space-y-6">
-        <div className="pb-3 border-b border-stone-800">
-          <span className="text-xs text-amber-400 font-semibold uppercase tracking-wider block">
+      {/* 8-Part Apologetics Comparison Card */}
+      <div className="sanctuary-card rounded-2xl p-6 sm:p-8 space-y-6">
+        <div className="pb-4 border-b border-[#b47614]/20">
+          <span className="text-xs text-[#b47614] font-semibold uppercase tracking-wider block">
             ሥነ-መለኮታዊ ንጽጽር ከ {selectedTopic.comparedTradition} ወገን ጋር
           </span>
-          <h2 className="text-2xl font-bold text-[#f5e7b2] font-serif-ethiopic mt-1">
+          <h2 className="text-xl sm:text-2xl font-bold text-[#80182a] font-serif-ethiopic mt-1">
             {selectedTopic.topicTitle}
           </h2>
         </div>
 
         {/* 1. ORTHODOX POSITION vs 2. OTHER POSITION */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="p-4 rounded-xl bg-[#220d13] border border-[#80182a] space-y-1.5">
-            <span className="text-xs font-bold text-amber-300 uppercase tracking-wide block font-serif-ethiopic">
-              ፩. የኦርቶዶክስ ተዋሕዶ አቋም (ORTHODOX POSITION)
+          <div className="p-4 rounded-xl bg-[#fff8ef] border border-[#80182a]/25 space-y-1.5">
+            <span className="text-xs font-bold text-[#80182a] uppercase tracking-wide block font-serif-ethiopic">
+              ፩. የኦርቶዶክስ ተዋሕዶ አቋም (Orthodox Position)
             </span>
-            <p className="text-xs sm:text-sm text-stone-200 font-serif-ethiopic leading-relaxed">
+            <p className="text-xs sm:text-sm text-stone-800 font-serif-ethiopic leading-relaxed">
               {selectedTopic.orthodoxPosition}
             </p>
           </div>
 
-          <div className="p-4 rounded-xl bg-stone-900/80 border border-stone-800 space-y-1.5">
-            <span className="text-xs font-bold text-stone-300 uppercase tracking-wide block font-serif-ethiopic">
-              ፪. የተነጻጻሪው ወገን አቋም (OTHER POSITION)
+          <div className="sanctuary-subsurface p-4 rounded-xl space-y-1.5">
+            <span className="text-xs font-bold text-stone-700 uppercase tracking-wide block font-serif-ethiopic">
+              ፪. የተነጻጻሪው ወገን አቋም (Other Position)
             </span>
-            <p className="text-xs sm:text-sm text-stone-300 font-serif-ethiopic leading-relaxed">
+            <p className="text-xs sm:text-sm text-stone-700 font-serif-ethiopic leading-relaxed">
               {selectedTopic.otherPosition}
             </p>
           </div>
@@ -188,55 +278,55 @@ export const ApologeticsView: React.FC<ApologeticsViewProps> = () => {
 
         {/* 3. PRIMARY SOURCES & 4. SCRIPTURAL EVIDENCE */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="p-4 rounded-xl bg-stone-950/80 border border-stone-800 space-y-2">
-            <span className="text-xs font-bold text-[#d4af37] uppercase tracking-wide block font-serif-ethiopic">
-              ፫. ቀዳሚ ምንጮች (PRIMARY SOURCES)
+          <div className="sanctuary-subsurface p-4 rounded-xl space-y-2">
+            <span className="text-xs font-bold text-[#b47614] uppercase tracking-wide block font-serif-ethiopic">
+              ፫. ቀዳሚ ምንጮች (Primary Sources)
             </span>
-            <ul className="text-xs text-stone-300 space-y-1 list-disc pl-4 font-serif-ethiopic">
+            <ul className="text-xs sm:text-sm text-stone-700 space-y-1.5 list-disc pl-4 font-serif-ethiopic">
               {selectedTopic.primarySources.map((s, idx) => (
                 <li key={idx}>{s}</li>
               ))}
             </ul>
           </div>
 
-          <div className="p-4 rounded-xl bg-stone-950/80 border border-stone-800 space-y-1.5">
-            <span className="text-xs font-bold text-emerald-400 uppercase tracking-wide block font-serif-ethiopic">
-              ፬. የመጽሐፍ ቅዱስ ማስረጃ (SCRIPTURAL EVIDENCE)
+          <div className="p-4 rounded-xl bg-emerald-50/60 border border-emerald-700/20 space-y-1.5">
+            <span className="text-xs font-bold text-emerald-800 uppercase tracking-wide block font-serif-ethiopic">
+              ፬. የመጽሐፍ ቅዱስ ማስረጃ (Scriptural Evidence)
             </span>
-            <p className="text-xs text-stone-200 font-serif-ethiopic leading-relaxed">
+            <p className="text-xs sm:text-sm text-stone-800 font-serif-ethiopic leading-relaxed">
               {selectedTopic.scripturalEvidence}
             </p>
           </div>
         </div>
 
         {/* 5. HISTORICAL CONTEXT */}
-        <div className="p-4 rounded-xl bg-stone-900/80 border border-stone-800 space-y-1.5">
-          <span className="text-xs font-bold text-amber-200 uppercase tracking-wide block font-serif-ethiopic">
-            ፭. ታሪካዊ ዳራ (HISTORICAL CONTEXT)
+        <div className="sanctuary-subsurface p-4 rounded-xl space-y-1.5">
+          <span className="text-xs font-bold text-[#80182a] uppercase tracking-wide block font-serif-ethiopic">
+            ፭. ታሪካዊ ዳራ (Historical Context)
           </span>
-          <p className="text-xs sm:text-sm text-stone-300 font-serif-ethiopic leading-relaxed">
+          <p className="text-xs sm:text-sm text-stone-700 font-serif-ethiopic leading-relaxed">
             {selectedTopic.historicalContext}
           </p>
         </div>
 
         {/* 6. SIMILARITIES vs 7. DIFFERENCES */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="p-4 rounded-xl bg-[#141b14] border border-emerald-900/50 space-y-2">
-            <span className="text-xs font-bold text-emerald-300 uppercase tracking-wide block font-serif-ethiopic">
-              ፮. የጋራ ነጥቦች (SIMILARITIES)
+          <div className="p-4 rounded-xl bg-emerald-50/60 border border-emerald-700/20 space-y-2">
+            <span className="text-xs font-bold text-emerald-800 uppercase tracking-wide block font-serif-ethiopic">
+              ፮. የጋራ ነጥቦች (Similarities)
             </span>
-            <ul className="text-xs text-stone-300 space-y-1 list-disc pl-4 font-serif-ethiopic">
+            <ul className="text-xs sm:text-sm text-stone-700 space-y-1.5 list-disc pl-4 font-serif-ethiopic">
               {selectedTopic.similarities.map((sim, i) => (
                 <li key={i}>{sim}</li>
               ))}
             </ul>
           </div>
 
-          <div className="p-4 rounded-xl bg-[#201414] border border-amber-900/50 space-y-2">
-            <span className="text-xs font-bold text-amber-300 uppercase tracking-wide block font-serif-ethiopic">
-              ፯. ልዩነቶች (DIFFERENCES)
+          <div className="p-4 rounded-xl bg-amber-50/70 border border-[#b47614]/25 space-y-2">
+            <span className="text-xs font-bold text-[#9a5b13] uppercase tracking-wide block font-serif-ethiopic">
+              ፯. ልዩነቶች (Differences)
             </span>
-            <ul className="text-xs text-stone-300 space-y-1 list-disc pl-4 font-serif-ethiopic">
+            <ul className="text-xs sm:text-sm text-stone-700 space-y-1.5 list-disc pl-4 font-serif-ethiopic">
               {selectedTopic.differences.map((diff, i) => (
                 <li key={i}>{diff}</li>
               ))}
@@ -245,14 +335,14 @@ export const ApologeticsView: React.FC<ApologeticsViewProps> = () => {
         </div>
 
         {/* 8. REASONED CONCLUSION */}
-        <div className="p-5 rounded-xl bg-gradient-to-r from-[#2a1017] to-[#181110] border-2 border-[#d4af37]/60 shadow-xl space-y-2">
+        <div className="p-5 rounded-xl bg-gradient-to-r from-[#fff8ec] via-white to-[#fff6f4] border border-[#b47614]/35 space-y-2">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-amber-300" />
-            <span className="text-xs font-bold text-amber-300 uppercase tracking-wide font-serif-ethiopic">
-              ፰. ምክንያታዊና ፍቅራዊ ማጠቃለያ (REASONED CONCLUSION)
+            <ShieldCheck className="w-4 h-4 text-[#80182a]" />
+            <span className="text-xs font-bold text-[#80182a] uppercase tracking-wide font-serif-ethiopic">
+              ፰. ምክንያታዊና ፍቅራዊ ማጠቃለያ (Reasoned Conclusion)
             </span>
           </div>
-          <p className="text-sm font-serif-ethiopic text-amber-100 leading-relaxed">
+          <p className="text-sm font-serif-ethiopic text-stone-800 leading-relaxed">
             {selectedTopic.reasonedConclusion}
           </p>
         </div>

@@ -131,8 +131,8 @@ export const OrthodoxPillarsView: React.FC<OrthodoxPillarsViewProps> = () => {
                 <span className="text-xs font-bold text-[#80182a] font-serif-ethiopic block">
                   {sp.reference}
                 </span>
-                <p className="text-xs text-stone-800 font-serif-ethiopic italic leading-relaxed border-l-2 border-[#c68a18] pl-2.5">
-                  "{sp.text}"
+                <p className="text-xs text-stone-800 font-serif-ethiopic italic leading-relaxed bg-[#faf7f0] p-2.5 rounded-lg border border-[#b47614]/20">
+                  “{sp.text}”
                 </p>
                 <p className="text-xs text-stone-700 font-serif-ethiopic leading-relaxed">
                   {sp.explanation}
@@ -177,7 +177,7 @@ export const OrthodoxPillarsView: React.FC<OrthodoxPillarsViewProps> = () => {
                 <HelpCircle className="w-4 h-4 shrink-0 mt-0.5" />
                 <span className="font-bold">{ca.misconception}</span>
               </div>
-              <p className="text-stone-800 leading-relaxed pl-6 border-l-2 border-emerald-600">
+              <p className="text-stone-800 leading-relaxed bg-emerald-50/50 p-3 rounded-lg border border-emerald-700/15">
                 {ca.orthodoxBiblicalResponse}
               </p>
             </div>

@@ -186,7 +186,7 @@ class InMemoryDatabase {
 
     this.profiles.set(defaultUser.id, {
       userId: defaultUser.id,
-      spiritualInterests: ["ተዋሕዶ ክርስቶሎጂ", "ሰባቱ ምሥጢራት", "የቅዱስ ዮሐንስ አፈወቅ ድርሳናት", "ገዳማዊ ሕይወት"],
+      spiritualInterests: ["ተዋሕዶ ክርስቶሎጂ", "ሰባቱ ምሥጢራት", "የቅዱስ ዮሐንስ አፈወርቅ ድርሳናት", "ገዳማዊ ሕይወት"],
       memorizedVersesCount: 14,
       completedLessonsCount: 6,
     });

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Church, Droplets, Flame, Utensils, HeartHandshake, Crown, Sparkles, BookOpen } from "lucide-react";
+import { Church, Droplets, Flame, Utensils, HeartHandshake, Crown, Sparkles } from "lucide-react";
 import { SupportedLanguage } from "../types";
 
 interface SevenMysteriesViewProps {
@@ -88,7 +88,7 @@ const MYSTERIES: MysteryData[] = [
     spiritualPurpose: "የኃጢአት ሥርየት፣ ከክርስቶስ ጋር ዘላለማዊ ኅብረትና የትንሣኤ ሕይወት ዋስትና።",
     historicalBackground: "ከሐሙስ ምሽት ማዕደ ምሥጢር ጀምሮ እስከ ዛሬ ድረስ ሳይቋረጥ በየቀኑ በኢትዮጵያ አብያተ ክርስቲያናት የሚፈጸም ሕያው መሥዋዕት ነው።",
     practicalMeaning: "የክርስቶስን መስዋዕትነት እያሰቡ በፍቅር፣ በይቅርታና በቅድስና መኖር።",
-    relevantSources: ["መጽሐፈ ቅዳሴ (14ቱ አናፎራዎች)", "ዮሐንስ አፈወቅ ድርሳናት", "ፍትሐ ነገሥት አንቀጽ 12"],
+    relevantSources: ["መጽሐፈ ቅዳሴ (14ቱ አናፎራዎች)", "ዮሐንስ አፈወርቅ ድርሳናት", "ፍትሐ ነገሥት አንቀጽ 12"],
   },
   {
     id: "penance",
@@ -173,22 +173,22 @@ export const SevenMysteriesView: React.FC<SevenMysteriesViewProps> = () => {
   const [selectedMystery, setSelectedMystery] = useState<MysteryData>(MYSTERIES[0]);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-6 space-y-6">
-      {/* Header Banner */}
-      <div className="bg-[#141110] border border-stone-800 rounded-2xl p-5 shadow-lg">
-        <div className="flex items-center gap-2">
-          <Church className="w-5 h-5 text-[#d4af37]" />
-          <h1 className="text-xl sm:text-2xl font-bold text-[#f5e7b2] font-serif-ethiopic">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+      {/* Sanctuary Header */}
+      <div className="sanctuary-card rounded-2xl p-6">
+        <div className="flex items-center gap-2.5">
+          <Church className="w-5 h-5 text-[#80182a]" />
+          <h1 className="text-xl sm:text-2xl font-bold text-[#80182a] font-serif-ethiopic">
             ሰባቱ ምሥጢራተ ቤተ ክርስቲያን (The Seven Mysteries of the Church)
           </h1>
         </div>
-        <p className="text-xs sm:text-sm text-stone-300 mt-1">
+        <p className="text-xs sm:text-sm text-stone-600 mt-1 font-serif-ethiopic">
           በኢትዮጵያ ኦርቶዶክስ ተዋሕዶ እምነት የማይታየው መለኮታዊ ጸጋ በሚታይ ማቴሪያል በካህኑ ጸሎት አማካኝነት የሚሰጥባቸው ሰባቱ ሐዋርያዊ ምሥጢራት።
         </p>
       </div>
 
       {/* 7 Mysteries Tab Ribbon */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
         {MYSTERIES.map((m) => {
           const Icon = m.icon;
           const isSelected = selectedMystery.id === m.id;
@@ -196,15 +196,15 @@ export const SevenMysteriesView: React.FC<SevenMysteriesViewProps> = () => {
             <button
               key={m.id}
               onClick={() => setSelectedMystery(m)}
-              className={`p-3 rounded-xl border text-center transition flex flex-col items-center justify-between ${
+              className={`p-3 rounded-xl border text-center transition flex flex-col items-center justify-between cursor-pointer ${
                 isSelected
-                  ? "bg-[#80182a] text-[#f5e7b2] border-[#d4af37] shadow-lg font-bold"
-                  : "bg-[#141110] text-stone-300 border-stone-800 hover:border-amber-900/60"
+                  ? "bg-[#80182a] text-white border-[#80182a] shadow-sm font-bold"
+                  : "bg-white/95 text-stone-800 border-[#b47614]/25 hover:border-[#80182a]/40 hover:bg-[#faf7f0]"
               }`}
             >
               <div
                 className={`w-8 h-8 rounded-full flex items-center justify-center mb-1.5 ${
-                  isSelected ? "bg-[#d4af37] text-stone-900" : "bg-stone-800 text-amber-200"
+                  isSelected ? "bg-white text-[#80182a]" : "bg-[#faf7f0] text-[#80182a] border border-[#b47614]/25"
                 }`}
               >
                 <Icon className="w-4 h-4" />
@@ -212,7 +212,11 @@ export const SevenMysteriesView: React.FC<SevenMysteriesViewProps> = () => {
               <span className="text-xs font-serif-ethiopic block truncate w-full">
                 {m.nameAmharic}
               </span>
-              <span className="text-[10px] text-stone-400 block mt-0.5 truncate w-full">
+              <span
+                className={`text-[10px] block mt-0.5 truncate w-full ${
+                  isSelected ? "text-amber-100" : "text-stone-500"
+                }`}
+              >
                 {m.nameEnglish}
               </span>
             </button>
@@ -220,111 +224,98 @@ export const SevenMysteriesView: React.FC<SevenMysteriesViewProps> = () => {
         })}
       </div>
 
-      {/* Mystery In-Depth Detail Screen */}
-      <div className="bg-[#181312] border-2 border-[#d4af37]/40 rounded-2xl p-6 shadow-2xl space-y-6">
-        {/* Title & Core Meaning */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-stone-800 gap-3">
+      {/* Mystery In-Depth Detail Card */}
+      <div className="sanctuary-card rounded-2xl p-6 sm:p-8 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-[#b47614]/20 gap-3">
           <div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs px-2.5 py-0.5 rounded bg-[#80182a] text-amber-200 font-bold">
+            <div className="flex items-center gap-2.5 tabular-nums">
+              <span className="text-xs font-bold text-[#80182a] uppercase tracking-wide">
                 ምሥጢር {selectedMystery.order}
               </span>
-              <span className="text-xs text-stone-400 font-serif-ethiopic">
+              <span className="text-stone-300">·</span>
+              <span className="text-xs text-[#b47614] font-serif-ethiopic font-semibold">
                 ግዕዝ፡ {selectedMystery.nameGeEz}
               </span>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#f5e7b2] font-serif-ethiopic mt-1">
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#80182a] font-serif-ethiopic mt-1">
               {selectedMystery.nameAmharic} ({selectedMystery.nameEnglish})
             </h2>
           </div>
-          <span className="text-xs text-amber-300 bg-stone-900 px-3 py-1.5 rounded-xl border border-stone-800 font-serif-ethiopic">
-            ፍቺ፡ {selectedMystery.meaning}
-          </span>
+          <div className="sanctuary-subsurface px-3.5 py-2 rounded-xl text-xs text-stone-700 font-serif-ethiopic max-w-md">
+            <span className="font-bold text-[#80182a]">ፍቺ፡ </span>
+            {selectedMystery.meaning}
+          </div>
         </div>
 
-        {/* 4 Required Labeled Sections */}
+        {/* 4 Labeled Sections */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {/* SCRIPTURAL FOUNDATION */}
-          <div className="p-4 rounded-xl bg-stone-950/80 border border-stone-800 space-y-2">
-            <span className="text-xs font-bold text-[#d4af37] uppercase tracking-wider block font-serif-ethiopic">
-              ፩. የመጽሐፍ ቅዱስ መሠረት (SCRIPTURAL FOUNDATION)
+          <div className="sanctuary-subsurface p-4 rounded-xl space-y-2.5">
+            <span className="text-xs font-bold text-[#80182a] uppercase tracking-wider block font-serif-ethiopic">
+              ፩. የመጽሐፍ ቅዱስ መሠረት (Scriptural Foundation)
             </span>
-            <p className="text-xs sm:text-sm text-stone-200 font-serif-ethiopic leading-relaxed">
+            <p className="text-xs sm:text-sm text-stone-800 font-serif-ethiopic leading-relaxed">
               {selectedMystery.biblicalFoundation}
             </p>
-            <div className="flex flex-wrap gap-1.5 pt-2 border-t border-stone-900">
-              {selectedMystery.scriptureReferences.map((ref, idx) => (
-                <span
-                  key={idx}
-                  className="text-[10px] px-2 py-0.5 rounded bg-stone-900 text-amber-200 border border-stone-800 font-serif-ethiopic"
-                >
-                  {ref}
-                </span>
-              ))}
+            <div className="pt-2 border-t border-[#b47614]/15 text-[11px] text-[#b47614] font-serif-ethiopic font-medium">
+              ጥቅሶች፡ {selectedMystery.scriptureReferences.join(" · ")}
             </div>
           </div>
 
           {/* CHURCH TRADITION */}
-          <div className="p-4 rounded-xl bg-[#200f14]/70 border border-[#80182a]/50 space-y-2">
-            <span className="text-xs font-bold text-amber-300 uppercase tracking-wider block font-serif-ethiopic">
-              ፪. የቤተ ክርስቲያን ትውፊትና ሥርዓት (CHURCH TRADITION)
+          <div className="p-4 rounded-xl bg-[#fff8ef] border border-[#80182a]/20 space-y-2.5">
+            <span className="text-xs font-bold text-[#80182a] uppercase tracking-wider block font-serif-ethiopic">
+              ፪. የቤተ ክርስቲያን ትውፊትና ሥርዓት (Church Tradition)
             </span>
-            <p className="text-xs sm:text-sm text-stone-200 font-serif-ethiopic leading-relaxed">
+            <p className="text-xs sm:text-sm text-stone-800 font-serif-ethiopic leading-relaxed">
               {selectedMystery.churchTeaching}
             </p>
-            <div className="text-[11px] text-stone-400 pt-2 border-t border-stone-900/60">
-              <span className="text-amber-300 font-semibold">ሥርዓተ አፈጻጸም፡ </span>
+            <div className="text-[11px] text-stone-600 pt-2 border-t border-[#80182a]/15">
+              <span className="text-[#80182a] font-semibold">ሥርዓተ አፈጻጸም፡ </span>
               {selectedMystery.liturgicalSignificance}
             </div>
           </div>
 
           {/* THEOLOGICAL INTERPRETATION */}
-          <div className="p-4 rounded-xl bg-stone-900/80 border border-stone-800 space-y-2">
-            <span className="text-xs font-bold text-[#d4af37] uppercase tracking-wider block font-serif-ethiopic">
-              ፫. የሥነ-መለኮት ትርጓሜና መንፈሳዊ ዓላማ (THEOLOGICAL INTERPRETATION)
+          <div className="sanctuary-subsurface p-4 rounded-xl space-y-2.5">
+            <span className="text-xs font-bold text-[#b47614] uppercase tracking-wider block font-serif-ethiopic">
+              ፫. የሥነ-መለኮት ትርጓሜና መንፈሳዊ ዓላማ (Theological Interpretation)
             </span>
-            <p className="text-xs sm:text-sm text-stone-200 font-serif-ethiopic leading-relaxed">
+            <p className="text-xs sm:text-sm text-stone-800 font-serif-ethiopic leading-relaxed">
               {selectedMystery.theologicalMeaning}
             </p>
-            <div className="text-[11px] text-emerald-400 pt-1">
+            <div className="text-[11px] text-emerald-800 pt-1">
               <span className="font-semibold">መንፈሳዊ ጥቅም፡ </span>
               {selectedMystery.spiritualPurpose}
             </div>
           </div>
 
           {/* HISTORICAL INFORMATION */}
-          <div className="p-4 rounded-xl bg-stone-900/80 border border-stone-800 space-y-2">
-            <span className="text-xs font-bold text-amber-200 uppercase tracking-wider block font-serif-ethiopic">
-              ፬. ታሪካዊ መረጃና ምንጮች (HISTORICAL INFORMATION)
+          <div className="sanctuary-subsurface p-4 rounded-xl space-y-2.5">
+            <span className="text-xs font-bold text-[#80182a] uppercase tracking-wider block font-serif-ethiopic">
+              ፬. ታሪካዊ መረጃና ምንጮች (Historical Information)
             </span>
-            <p className="text-xs sm:text-sm text-stone-300 font-serif-ethiopic leading-relaxed">
+            <p className="text-xs sm:text-sm text-stone-700 font-serif-ethiopic leading-relaxed">
               {selectedMystery.historicalBackground}
             </p>
-            <div className="flex flex-wrap gap-1.5 pt-2 border-t border-stone-900">
-              <span className="text-[10px] text-stone-400 font-semibold">ቀኖናዊ ምንጮች፡</span>
-              {selectedMystery.relevantSources.map((src, idx) => (
-                <span
-                  key={idx}
-                  className="text-[10px] px-2 py-0.5 rounded bg-stone-950 text-stone-300 border border-stone-800 font-serif-ethiopic"
-                >
-                  {src}
-                </span>
-              ))}
+            <div className="pt-2 border-t border-[#b47614]/15 text-[11px] text-stone-600 font-serif-ethiopic">
+              <span className="font-semibold text-[#b47614]">ቀኖናዊ ምንጮች፡ </span>
+              {selectedMystery.relevantSources.join(" · ")}
             </div>
           </div>
         </div>
 
         {/* Practical Meaning Banner */}
-        <div className="p-4 rounded-xl bg-gradient-to-r from-[#2a1117] to-[#171110] border border-[#d4af37]/40 flex items-center justify-between">
+        <div className="p-4 rounded-xl bg-gradient-to-r from-[#fff8ec] via-white to-[#fff6f4] border border-[#b47614]/35 flex items-center justify-between gap-4">
           <div>
-            <span className="text-xs font-bold text-amber-300 uppercase tracking-wide block font-serif-ethiopic">
+            <span className="text-xs font-bold text-[#80182a] uppercase tracking-wide block font-serif-ethiopic">
               ለክርስቲያኑ ዕለታዊ ሕይወት ያለው ተግባራዊ ትርጉም፡
             </span>
-            <p className="text-sm font-serif-ethiopic text-stone-200 mt-0.5">
+            <p className="text-sm font-serif-ethiopic text-stone-800 mt-0.5">
               {selectedMystery.practicalMeaning}
             </p>
           </div>
-          <span className="text-2xl text-[#d4af37] font-serif">✞</span>
+          <span className="text-2xl text-[#b47614] font-serif shrink-0">✞</span>
         </div>
       </div>
     </div>

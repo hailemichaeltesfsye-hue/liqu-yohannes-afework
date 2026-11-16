@@ -76,6 +76,7 @@ export interface CriticReport {
   sourceSupport: number;
   isApproved: boolean;
   critiqueNotes: string;
+  verifierProvider?: "Baseten" | "Gemini" | "LocalCanon";
 }
 
 export interface TeachingResponse {
@@ -118,4 +119,29 @@ export interface GeEzLexiconEntry {
   theologicalDefinition: string;
   orthodoxContext: string;
   scriptureOrPatristicCitation: string;
+}
+
+export interface EthiopianCalendarToday {
+  gregorianDate: string;
+  ethiopianYear: number;
+  ethiopianMonthIndex: number;
+  ethiopianMonthAmharic: string;
+  ethiopianMonthEnglish: string;
+  ethiopianDay: number;
+  weekdayAmharic: string;
+  weekdayEnglish: string;
+  evangelistAmharic: string;
+  evangelistEnglish: string;
+  seasonAmharic: string;
+  seasonEnglish: string;
+  commemorationAmharic: string;
+  commemorationEnglish: string;
+  dailyPsalmDivision: string;
+  dailyPsalmRange: string;
+  bahireHasab: {
+    ameteAlem: number;
+    wember: number;
+    abekte: number;
+    metqi: number;
+  };
 }
